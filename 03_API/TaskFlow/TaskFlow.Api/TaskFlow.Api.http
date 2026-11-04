@@ -41,3 +41,198 @@ GET https://localhost:7023/api/usuarios/3
 
 ### Desactivar usuario Ana María
 DELETE https://localhost:7023/api/usuarios/3
+
+### Consultar todas las tareas
+GET https://localhost:7023/api/tareas
+
+### Consultar tarea existente
+GET https://localhost:7023/api/tareas/2
+
+### Consultar tarea inexistente
+GET https://localhost:7023/api/tareas/999
+
+### Crear tarea de prueba
+POST https://localhost:7023/api/tareas
+Content-Type: application/json
+
+{
+  "titulo": "Revisar cuadro eléctrico",
+  "descripcion": "Comprobar el estado de los magnetotérmicos y diferenciales.",
+  "estado": "PENDIENTE",
+  "prioridad": "ALTA",
+  "idCreador": 1,
+  "idAsignado": null,
+  "area": "Mantenimiento",
+  "fechaInicioPrevista": "2026-11-05",
+  "fechaLimite": "2026-11-10"
+}
+
+### Consultar nueva tarea
+GET https://localhost:7023/api/tareas/3
+
+
+### Actualizar tarea 3
+PUT https://localhost:7023/api/tareas/3
+Content-Type: application/json
+
+{
+  "titulo": "Revisar cuadro eléctrico",
+  "descripcion": "Comprobar magnetotérmicos, diferenciales y conexiones.",
+  "estado": "EN PROGRESO",
+  "prioridad": "MEDIA",
+  "idAsignado": null,
+  "area": "Mantenimiento",
+  "fechaInicioPrevista": "2026-11-05",
+  "fechaLimite": "2026-11-10"
+}
+
+
+### Completar tarea 3
+PUT https://localhost:7023/api/tareas/3
+Content-Type: application/json
+
+{
+  "titulo": "Revisar cuadro eléctrico",
+  "descripcion": "Comprobar magnetotérmicos, diferenciales y conexiones.",
+  "estado": "COMPLETADA",
+  "prioridad": "MEDIA",
+  "idAsignado": null,
+  "area": "Mantenimiento",
+  "fechaInicioPrevista": "2026-11-05",
+  "fechaLimite": "2026-11-10"
+}
+
+### Intentar eliminar una tarea inexistente
+DELETE https://localhost:7023/api/tareas/999
+
+
+### Crear tarea temporal para probar DELETE
+POST https://localhost:7023/api/tareas
+Content-Type: application/json
+
+{
+  "titulo": "Tarea temporal para eliminar",
+  "descripcion": "Esta tarea se crea únicamente para probar el DELETE.",
+  "estado": "PENDIENTE",
+  "prioridad": "BAJA",
+  "idCreador": 1,
+  "idAsignado": null,
+  "area": "Pruebas",
+  "fechaInicioPrevista": null,
+  "fechaLimite": null
+}
+
+### Eliminar tarea temporal
+DELETE https://localhost:7023/api/tareas/4
+
+### Comprobar que la tarea eliminada ya no existe
+GET https://localhost:7023/api/tareas/4
+
+### Consultar todas las incidencias
+GET https://localhost:7023/api/incidencias
+
+### Consultar incidencia existente
+GET https://localhost:7023/api/incidencias/1
+
+### Consultar incidencia inexistente
+GET https://localhost:7023/api/incidencias/999
+
+### Crear incidencia de prueba
+POST https://localhost:7023/api/incidencias
+Content-Type: application/json
+
+{
+  "titulo": "Fallo en cuadro eléctrico",
+  "descripcion": "El magnetotérmico de la línea de producción se dispara repetidamente.",
+  "prioridad": "ALTA",
+  "idCreador": 1,
+  "idResponsable": null,
+  "idTarea": 3,
+  "rutaFotografia": null
+}
+
+### Consultar incidencia recién creada
+GET https://localhost:7023/api/incidencias/2
+
+
+### Actualizar incidencia 2 a EN PROCESO
+PUT https://localhost:7023/api/incidencias/2
+Content-Type: application/json
+
+{
+  "titulo": "Fallo en cuadro eléctrico",
+  "descripcion": "El magnetotérmico del cuadro eléctrico presenta fallos.",
+  "prioridad": "ALTA",
+  "estado": "EN PROCESO",
+  "idResponsable": null,
+  "idTarea": 3,
+  "descripcionResolucion": null,
+  "rutaFotografia": null
+}
+
+
+### Comprobar incidencia 2 después de actualizar
+GET https://localhost:7023/api/incidencias/2
+
+
+### Resolver incidencia 2
+PUT https://localhost:7023/api/incidencias/2
+Content-Type: application/json
+
+{
+  "titulo": "Fallo en cuadro eléctrico",
+  "descripcion": "El magnetotérmico del cuadro eléctrico presenta fallos.",
+  "prioridad": "ALTA",
+  "estado": "RESUELTA",
+  "idResponsable": null,
+  "idTarea": 3,
+  "descripcionResolucion": "Se sustituyó el magnetotérmico averiado y se comprobó el funcionamiento del cuadro eléctrico.",
+  "rutaFotografia": null
+}
+
+
+### Comprobar incidencia resuelta
+GET https://localhost:7023/api/incidencias/2
+
+
+### Intentar resolver incidencia sin descripción
+PUT https://localhost:7023/api/incidencias/2
+Content-Type: application/json
+
+{
+  "titulo": "Fallo en cuadro eléctrico",
+  "descripcion": "El magnetotérmico del cuadro eléctrico presenta fallos.",
+  "prioridad": "ALTA",
+  "estado": "RESUELTA",
+  "idResponsable": null,
+  "idTarea": 3,
+  "descripcionResolucion": null,
+  "rutaFotografia": null
+}
+
+
+### Intentar eliminar una incidencia inexistente
+DELETE https://localhost:7023/api/incidencias/999
+
+ 
+### Crear incidencia temporal para probar DELETE
+POST https://localhost:7023/api/incidencias
+Content-Type: application/json
+
+{
+  "titulo": "Incidencia temporal para eliminar",
+  "descripcion": "Esta incidencia se crea únicamente para probar DELETE.",
+  "prioridad": "BAJA",
+  "idCreador": 1,
+  "idResponsable": null,
+  "idTarea": null,
+  "rutaFotografia": null
+}
+
+  
+### Eliminar incidencia temporal 3
+DELETE https://localhost:7023/api/incidencias/3
+
+
+### Comprobar que la incidencia 3 fue eliminada
+GET https://localhost:7023/api/incidencias/3
