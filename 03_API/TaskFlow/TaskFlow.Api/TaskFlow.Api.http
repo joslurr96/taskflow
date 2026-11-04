@@ -1,0 +1,43 @@
+@TaskFlow.Api_HostAddress = http://localhost:5126
+
+GET {{TaskFlow.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
+
+
+### Crear usuario de prueba
+POST https://localhost:7023/api/usuarios
+Content-Type: application/json
+
+{
+  "nombre": "Ana",
+  "apellidos": "Martínez Pérez",
+  "correo": "ana@taskflow.test",
+  "password": "PruebaSegura2026!",
+  "telefono": null,
+  "departamento": "Producción",
+  "puesto": "Operaria",
+  "rol": "EMPLEADO"
+}
+
+### Actualizar usuario Ana
+PUT https://localhost:7023/api/usuarios/3
+Content-Type: application/json
+
+{
+  "nombre": "Ana María",
+  "apellidos": "Martínez Pérez",
+  "correo": "ana@taskflow.test",
+  "telefono": "600123456",
+  "departamento": "Mantenimiento",
+  "puesto": "Técnica de mantenimiento",
+  "rol": "EMPLEADO",
+  "activo": true
+}
+
+### Consultar usuario actualizado
+GET https://localhost:7023/api/usuarios/3
+
+### Desactivar usuario Ana María
+DELETE https://localhost:7023/api/usuarios/3
