@@ -2,11 +2,14 @@
 using Microsoft.EntityFrameworkCore;
 using TaskFlow.Data.Generated.Context;
 using TaskFlow.Api.DTOs;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 
 namespace TaskFlow.Api.Controllers;
 
 [ApiController]
 [Route("api/incidencias")]
+[Authorize(Roles = "ADMINISTRADOR,EMPLEADO")]
 public class IncidenciasController : ControllerBase
 {
     private readonly TaskFlowScaffoldDbContext _context;
@@ -16,11 +19,30 @@ public class IncidenciasController : ControllerBase
         _context = context;
     }
 
+
     [HttpGet]
     public async Task<IActionResult> GetIncidencias()
     {
-        var incidencias = await _context.Incidencia
-            .AsNoTracking()
+        var rol = User.FindFirstValue(ClaimTypes.Role);
+        var idUsuarioTexto = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (!int.TryParse(idUsuarioTexto, out int idUsuario))
+        {
+            return Unauthorized();
+        }
+
+        var consulta = _context.Incidencia.AsNoTracking();
+
+        // Los empleados solo ven incidencias creadas
+        // por ellos o asignadas a ellos.
+        if (rol == "EMPLEADO")
+        {
+            consulta = consulta.Where(i =>
+                i.IdCreador == idUsuario ||
+                i.IdResponsable == idUsuario);
+        }
+
+        var incidencias = await consulta
             .Select(i => new
             {
                 i.IdIncidencia,
@@ -41,12 +63,33 @@ public class IncidenciasController : ControllerBase
         return Ok(incidencias);
     }
 
+
+
     [HttpGet("{id}")]
     public async Task<IActionResult> GetIncidencia(int id)
     {
-        var incidencia = await _context.Incidencia
+        var rol = User.FindFirstValue(ClaimTypes.Role);
+        var idUsuarioTexto = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (!int.TryParse(idUsuarioTexto, out int idUsuario))
+        {
+            return Unauthorized();
+        }
+
+        var consulta = _context.Incidencia
             .AsNoTracking()
-            .Where(i => i.IdIncidencia == id)
+            .Where(i => i.IdIncidencia == id);
+
+        // Los empleados solo pueden consultar incidencias
+        // que hayan creado o tengan asignadas.
+        if (rol == "EMPLEADO")
+        {
+            consulta = consulta.Where(i =>
+                i.IdCreador == idUsuario ||
+                i.IdResponsable == idUsuario);
+        }
+
+        var incidencia = await consulta
             .Select(i => new
             {
                 i.IdIncidencia,
@@ -65,21 +108,42 @@ public class IncidenciasController : ControllerBase
             .FirstOrDefaultAsync();
 
         if (incidencia == null)
+        {
             return NotFound();
+        }
 
         return Ok(incidencia);
     }
+
 
     [HttpPost]
     public async Task<IActionResult> CrearIncidencia(
     [FromBody] CrearIncidenciaDto dto)
     {
+
+        var idUsuarioTexto = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (!int.TryParse(idUsuarioTexto, out int idUsuario))
+        {
+            return Unauthorized();
+        }
+
         // Comprobar que existe el usuario creador
         bool creadorExiste = await _context.Usuarios
-            .AnyAsync(u => u.IdUsuario == dto.IdCreador && u.Activo);
+            .AnyAsync(u => u.IdUsuario == idUsuario && u.Activo);
 
         if (!creadorExiste)
             return BadRequest("El usuario creador no existe o está inactivo.");
+
+
+        var rol = User.FindFirstValue(ClaimTypes.Role);
+
+        if (rol == "EMPLEADO" &&
+            (dto.IdResponsable.HasValue || dto.IdTarea.HasValue))
+        {
+            return Forbid();
+        }
+
 
         // Comprobar el responsable, si se ha indicado
         if (dto.IdResponsable.HasValue)
@@ -109,7 +173,7 @@ public class IncidenciasController : ControllerBase
             Prioridad = dto.Prioridad,
             Estado = "ABIERTA",
             FechaCreacion = DateTime.Now,
-            IdCreador = dto.IdCreador!.Value,
+            IdCreador = idUsuario,
             IdResponsable = dto.IdResponsable,
             IdTarea = dto.IdTarea,
             RutaFotografia = dto.RutaFotografia
@@ -135,7 +199,7 @@ public class IncidenciasController : ControllerBase
             });
     }
 
-
+    [Authorize(Roles = "ADMINISTRADOR")]
     [HttpPut("{id}")]
     public async Task<IActionResult> ActualizarIncidencia(
         int id, [FromBody] ActualizarIncidenciaDto dto)
@@ -193,6 +257,52 @@ public class IncidenciasController : ControllerBase
     }
 
 
+    [HttpPatch("{id}/resolver")]
+    public async Task<IActionResult> ResolverIncidencia(
+        int id, [FromBody] ResolverIncidenciaDto dto)
+    {
+        var rol = User.FindFirstValue(ClaimTypes.Role);
+        var idUsuarioTexto = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (!int.TryParse(idUsuarioTexto, out int idUsuario))
+            return Unauthorized();
+
+        var incidencia = await _context.Incidencia.FindAsync(id);
+
+        if (incidencia == null)
+            return NotFound("La incidencia no existe.");
+
+        // Solo el administrador o el empleado responsable
+        // pueden resolver la incidencia.
+        if (rol != "ADMINISTRADOR" &&
+            incidencia.IdResponsable != idUsuario)
+        {
+            return NotFound();
+        }
+
+        if (string.IsNullOrWhiteSpace(dto.DescripcionResolucion))
+        {
+            return BadRequest(
+                "Debes indicar cómo se ha resuelto la incidencia.");
+        }
+
+        incidencia.Estado = "RESUELTA";
+        incidencia.DescripcionResolucion = dto.DescripcionResolucion;
+        incidencia.FechaResolucion = DateTime.Now;
+
+        await _context.SaveChangesAsync();
+
+        return Ok(new
+        {
+            incidencia.IdIncidencia,
+            incidencia.Estado,
+            incidencia.DescripcionResolucion,
+            incidencia.FechaResolucion
+        });
+    }
+
+
+    [Authorize(Roles = "ADMINISTRADOR")]
     [HttpDelete("{id}")]
     public async Task<IActionResult> EliminarIncidencia(int id)
     {

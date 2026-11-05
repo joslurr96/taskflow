@@ -8,14 +8,12 @@ public class CrearIncidenciaDto
     [StringLength(200)]
     public string Titulo { get; set; } = string.Empty;
 
-    public string? Descripcion { get; set; }
+    [Required]
+    public string Descripcion { get; set; } = string.Empty;
 
     [Required]
     [RegularExpression("BAJA|MEDIA|ALTA")]
     public string Prioridad { get; set; } = "MEDIA";
-
-    [Required]
-    public int? IdCreador { get; set; }
 
     public int? IdResponsable { get; set; }
 

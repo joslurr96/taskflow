@@ -4,11 +4,13 @@ using Microsoft.EntityFrameworkCore;
 using TaskFlow.Data.Generated.Context;
 using TaskFlow.Data.Generated.Entities;
 using TaskFlow.Api.DTOs;
+using Microsoft.AspNetCore.Authorization;
 
 namespace TaskFlow.Api.Controllers;
 
 [ApiController]
 [Route("api/usuarios")]
+[Authorize(Roles = "ADMINISTRADOR")]
 public class UsuariosController : ControllerBase
 {
     private readonly TaskFlowScaffoldDbContext _context;
