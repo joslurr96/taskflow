@@ -2,4 +2,5 @@
   <Project Path="TaskFlow.Api/TaskFlow.Api.csproj" />
   <Project Path="TaskFlow.Core/TaskFlow.Core.csproj" />
   <Project Path="TaskFlow.Data/TaskFlow.Data.csproj" />
+  <Project Path="TaskFlow.Desktop/TaskFlow.Desktop.csproj" Id="ee88b194-8648-4b67-a4ca-3a8502c00f1c" />
 </Solution>
