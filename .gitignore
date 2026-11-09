@@ -26,4 +26,8 @@ build/
 
 # Archivos del sistema
 .DS_Store
-Thumbs.db*.csproj.user
+Thumbs.db
+
+# Configuración local de Visual Studio
+*.csproj.user
+*.slnLaunch.user

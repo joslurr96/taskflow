@@ -130,6 +130,7 @@
             txtPassword.Name = "txtPassword";
             txtPassword.Size = new Size(322, 31);
             txtPassword.TabIndex = 6;
+            txtPassword.UseSystemPasswordChar = true;
             // 
             // lblPassword
             // 
