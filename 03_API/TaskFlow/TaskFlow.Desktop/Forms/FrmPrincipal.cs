@@ -5,6 +5,7 @@ using System.Data;
 using System.Drawing;
 using System.Text;
 using System.Windows.Forms;
+using TaskFlow.Desktop.UserControls;
 
 namespace TaskFlow.Desktop
 {
@@ -23,11 +24,14 @@ namespace TaskFlow.Desktop
 
         private void btnUsuarios_Click(object sender, EventArgs e)
         {
-            lblTitulo.Text = "Gestión de usuarios";
+            // Ocultar el encabezado del formulario principal
+            lblTitulo.Visible = false;
             lblBienvenida.Visible = false;
 
+            // Limpiar el contenido anterior
             pnlVista.Controls.Clear();
 
+            // Mostrar la gestión de usuarios
             UcUsuarios usuarios = new UcUsuarios();
             usuarios.Dock = DockStyle.Fill;
 
@@ -36,24 +40,40 @@ namespace TaskFlow.Desktop
 
         private void btnTareas_Click(object sender, EventArgs e)
         {
+            lblTitulo.Visible = true;
             lblTitulo.Text = "Gestión de tareas";
 
             lblBienvenida.Visible = false;
 
             pnlVista.Controls.Clear();
+
+            UcTareas tareas = new UcTareas();
+            tareas.Dock = DockStyle.Fill;
+
+            pnlVista.Controls.Add(tareas);
         }
 
         private void btnIncidencias_Click(object sender, EventArgs e)
         {
-            lblTitulo.Text = "Gestión de incidencias";
-
-            lblBienvenida.Visible = false;
-
+            // Limpiar la vista actual
             pnlVista.Controls.Clear();
+
+            // Crear el control de gestión de incidencias
+            var ucIncidencias = new UcIncidencias();
+
+            // Ocupar todo el espacio disponible
+            ucIncidencias.Dock = DockStyle.Fill;
+
+            // Mostrar la pantalla
+            pnlVista.Controls.Add(ucIncidencias);
+
+            // Ocultar el título general porque el UserControl tiene el suyo
+            lblTitulo.Visible = false;
         }
 
         private void btnInicio_Click(object sender, EventArgs e)
         {
+            lblTitulo.Visible = true;
             lblTitulo.Text = "Panel principal";
 
             pnlVista.Controls.Clear();

@@ -13,11 +13,44 @@ namespace TaskFlow.Desktop
 {
     public partial class FrmUsuario : Form
     {
-        public FrmUsuario()
+
+        private int? _idUsuario = null;
+        private bool _activo = true;
+        public FrmUsuario(int? idUsuario = null)
         {
             InitializeComponent();
 
-            cmbRol.SelectedItem = "EMPLEADO";
+            _idUsuario = idUsuario;
+
+            if (_idUsuario == null)
+            {
+                cmbRol.SelectedItem = "EMPLEADO";
+            }
+            else
+            {
+                Text = "TaskFlow - Editar usuario";
+            }
+        }
+
+        public FrmUsuario(UsuarioDto usuario) : this(usuario.IdUsuario)
+        {
+            txtNombre.Text = usuario.Nombre;
+            txtApellidos.Text = usuario.Apellidos;
+            txtCorreo.Text = usuario.Correo;
+            txtTelefono.Text = usuario.Telefono;
+            txtDepartamento.Text = usuario.Departamento;
+            txtPuesto.Text = usuario.Puesto;
+
+            cmbRol.SelectedItem = usuario.Rol;
+
+            // Ocultar las contraseñas en modo edición
+            txtPassword.Visible = false;
+            txtRepetirPassword.Visible = false;
+            lblPassword.Visible = false;
+            lblRepPassword.Visible = false;
+
+            // Conservar el estado actual del usuario
+            _activo = usuario.Activo;
         }
 
         private void btnCancelar_Click(object sender, EventArgs e)
@@ -32,8 +65,6 @@ namespace TaskFlow.Desktop
             if (string.IsNullOrWhiteSpace(txtNombre.Text) ||
                 string.IsNullOrWhiteSpace(txtApellidos.Text) ||
                 string.IsNullOrWhiteSpace(txtCorreo.Text) ||
-                string.IsNullOrWhiteSpace(txtPassword.Text) ||
-                string.IsNullOrWhiteSpace(txtRepetirPassword.Text) ||
                 cmbRol.SelectedItem == null)
             {
                 MessageBox.Show(
@@ -45,28 +76,45 @@ namespace TaskFlow.Desktop
                 return;
             }
 
-            // Comprobar que las contraseñas coinciden
-            if (txtPassword.Text != txtRepetirPassword.Text)
+            // Validaciones de contraseña solo al crear un usuario
+            if (_idUsuario == null)
             {
-                MessageBox.Show(
-                    "Las contraseñas no coinciden.",
-                    "Contraseña incorrecta",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning
-                );
-                return;
-            }
+                // Comprobar que se ha introducido una contraseña
+                if (string.IsNullOrWhiteSpace(txtPassword.Text) ||
+                    string.IsNullOrWhiteSpace(txtRepetirPassword.Text))
+                {
+                    MessageBox.Show(
+                        "Debes introducir y repetir la contraseña.",
+                        "Campos incompletos",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning
+                    );
+                    return;
+                }
 
-            // Comprobar longitud mínima de contraseña
-            if (txtPassword.Text.Length < 8)
-            {
-                MessageBox.Show(
-                    "La contraseña debe tener al menos 8 caracteres.",
-                    "Contraseña demasiado corta",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning
-                );
-                return;
+                // Comprobar que las contraseñas coinciden
+                if (txtPassword.Text != txtRepetirPassword.Text)
+                {
+                    MessageBox.Show(
+                        "Las contraseñas no coinciden.",
+                        "Contraseña incorrecta",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning
+                    );
+                    return;
+                }
+
+                // Comprobar longitud mínima
+                if (txtPassword.Text.Length < 8)
+                {
+                    MessageBox.Show(
+                        "La contraseña debe tener al menos 8 caracteres.",
+                        "Contraseña demasiado corta",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning
+                    );
+                    return;
+                }
             }
 
             // Comprobar formato básico del correo
@@ -84,19 +132,6 @@ namespace TaskFlow.Desktop
                 return;
             }
 
-            // Crear el objeto con los datos del formulario
-            CrearUsuarioDto nuevoUsuario = new CrearUsuarioDto
-            {
-                Nombre = txtNombre.Text.Trim(),
-                Apellidos = txtApellidos.Text.Trim(),
-                Correo = txtCorreo.Text.Trim(),
-                Password = txtPassword.Text,
-                Telefono = txtTelefono.Text.Trim(),
-                Departamento = txtDepartamento.Text.Trim(),
-                Puesto = txtPuesto.Text.Trim(),
-                Rol = cmbRol.SelectedItem!.ToString()!
-            };
-
             try
             {
                 using HttpClient cliente = new HttpClient();
@@ -109,14 +144,60 @@ namespace TaskFlow.Desktop
                         SesionUsuario.UsuarioActual!.Token
                     );
 
-                // Enviar los datos a la API
-                HttpResponseMessage respuesta =
-                    await cliente.PostAsJsonAsync("api/usuarios", nuevoUsuario);
+                HttpResponseMessage respuesta;
 
+                if (_idUsuario == null)
+                {
+                    // CREAR USUARIO (POST)
+
+                    // Crear el objeto con los datos del formulario
+                    CrearUsuarioDto nuevoUsuario = new CrearUsuarioDto
+                    {
+                        Nombre = txtNombre.Text.Trim(),
+                        Apellidos = txtApellidos.Text.Trim(),
+                        Correo = txtCorreo.Text.Trim(),
+                        Password = txtPassword.Text,
+                        Telefono = txtTelefono.Text.Trim(),
+                        Departamento = txtDepartamento.Text.Trim(),
+                        Puesto = txtPuesto.Text.Trim(),
+                        Rol = cmbRol.SelectedItem!.ToString()!
+                    };
+
+                    // Enviar los datos a la API
+                    respuesta = await cliente.PostAsJsonAsync(
+                        "api/usuarios", nuevoUsuario);
+                }
+                else
+                {
+                    // EDITAR USUARIO (PUT)
+
+                    // Crear el objeto con los datos modificados
+                    ActualizarUsuarioDto usuarioActualizado = new ActualizarUsuarioDto
+                    {
+                        Nombre = txtNombre.Text.Trim(),
+                        Apellidos = txtApellidos.Text.Trim(),
+                        Correo = txtCorreo.Text.Trim(),
+                        Telefono = txtTelefono.Text.Trim(),
+                        Departamento = txtDepartamento.Text.Trim(),
+                        Puesto = txtPuesto.Text.Trim(),
+                        Rol = cmbRol.SelectedItem!.ToString()!,
+                        Activo = _activo
+                    };
+
+                    // Enviar los cambios a la API
+                    respuesta = await cliente.PutAsJsonAsync(
+                        $"api/usuarios/{_idUsuario}", usuarioActualizado);
+                }
+
+                // Comprobar la respuesta de la API
                 if (respuesta.IsSuccessStatusCode)
                 {
+                    string mensaje = _idUsuario == null
+                        ? "Usuario creado correctamente."
+                        : "Usuario actualizado correctamente.";
+
                     MessageBox.Show(
-                        "Usuario creado correctamente.",
+                        mensaje,
                         "TaskFlow",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Information
@@ -128,7 +209,7 @@ namespace TaskFlow.Desktop
                 else if (respuesta.StatusCode == System.Net.HttpStatusCode.Conflict)
                 {
                     MessageBox.Show(
-                        "Ya existe un usuario con ese correo electrónico.",
+                        "Ya existe otro usuario con ese correo electrónico.",
                         "Correo duplicado",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning
@@ -137,7 +218,7 @@ namespace TaskFlow.Desktop
                 else
                 {
                     MessageBox.Show(
-                        $"No se pudo crear el usuario. Error HTTP: {(int)respuesta.StatusCode}",
+                        $"No se pudo guardar el usuario. Error HTTP: {(int)respuesta.StatusCode}",
                         "Error",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Error

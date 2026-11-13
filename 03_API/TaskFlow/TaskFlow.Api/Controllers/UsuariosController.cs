@@ -5,6 +5,7 @@ using TaskFlow.Data.Generated.Context;
 using TaskFlow.Data.Generated.Entities;
 using TaskFlow.Api.DTOs;
 using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 
 namespace TaskFlow.Api.Controllers;
 
@@ -134,7 +135,31 @@ public class UsuariosController : ControllerBase
             return NotFound("El usuario no existe.");
         }
 
-        // 2. Comprobar que el correo no pertenece a otro usuario
+        // 2. Impedir que un administrador se desactive a sí mismo
+        string? idToken = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (!dto.Activo &&
+            int.TryParse(idToken, out int idAdministrador) &&
+            idAdministrador == id)
+        {
+            return Conflict("No puedes desactivar tu propio usuario.");
+        }
+
+        // 3.Impedir que el sistema se quede sin administradores activos
+        if (usuario.Rol == "ADMINISTRADOR" && usuario.Activo &&
+            (!dto.Activo || dto.Rol != "ADMINISTRADOR"))
+        {
+            int administradoresActivos = await _context.Usuarios
+                .CountAsync(u => u.Rol == "ADMINISTRADOR" && u.Activo);
+
+            if (administradoresActivos <= 1)
+            {
+                return Conflict(
+                    "Debe existir al menos un administrador activo.");
+            }
+        }
+
+        // 4. Comprobar que el correo no pertenece a otro usuario
         bool correoExiste = await _context.Usuarios
             .AnyAsync(u => u.Correo == dto.Correo
                         && u.IdUsuario != id);
@@ -144,7 +169,7 @@ public class UsuariosController : ControllerBase
             return Conflict("El correo ya pertenece a otro usuario.");
         }
 
-        // 3. Actualizar las propiedades
+        // 5. Actualizar las propiedades
         usuario.Nombre = dto.Nombre;
         usuario.Apellidos = dto.Apellidos;
         usuario.Correo = dto.Correo;
@@ -154,10 +179,10 @@ public class UsuariosController : ControllerBase
         usuario.Rol = dto.Rol;
         usuario.Activo = dto.Activo;
 
-        // 4. Guardar los cambios en SQL Server
+        // 6. Guardar los cambios en SQL Server
         await _context.SaveChangesAsync();
 
-        // 5. Devolver HTTP 204 No Content
+        // 7. Devolver HTTP 204 No Content
         return NoContent();
     }
 
@@ -173,19 +198,41 @@ public class UsuariosController : ControllerBase
             return NotFound("El usuario no existe.");
         }
 
-        // 2. Comprobar si ya está desactivado
+        // 2. Impedir que un administrador se desactive a sí mismo
+        string? idToken = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (int.TryParse(idToken, out int idAdministrador) &&
+            idAdministrador == id)
+        {
+            return Conflict("No puedes desactivar tu propio usuario.");
+        }
+
+        // 3. Comprobar si ya está desactivado
         if (!usuario.Activo)
         {
             return Conflict("El usuario ya está desactivado.");
         }
 
-        // 3. Realizar la baja lógica
+        // 4.Impedir desactivar al último administrador activo
+        if (usuario.Rol == "ADMINISTRADOR")
+        {
+            int administradoresActivos = await _context.Usuarios
+                .CountAsync(u => u.Rol == "ADMINISTRADOR" && u.Activo);
+
+            if (administradoresActivos <= 1)
+            {
+                return Conflict(
+                    "Debe existir al menos un administrador activo.");
+            }
+        }
+
+        // 5. Realizar la baja lógica
         usuario.Activo = false;
 
-        // 4. Guardar los cambios
+        // 6. Guardar los cambios
         await _context.SaveChangesAsync();
 
-        // 5. Devolver HTTP 204
+        // 7. Devolver HTTP 204
         return NoContent();
     }
 

@@ -7,6 +7,7 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text;
 using System.Windows.Forms;
+using TaskFlow.Desktop.DTOs;
 
 
 namespace TaskFlow.Desktop
@@ -57,6 +58,7 @@ namespace TaskFlow.Desktop
                     MessageBoxIcon.Error
                 );
             }
+            ActualizarContador();
         }
 
         protected override async void OnLoad(EventArgs e)
@@ -78,6 +80,7 @@ namespace TaskFlow.Desktop
                 .ToList();
 
             dgvUsuarios.DataSource = filtrados;
+            ActualizarContador();
         }
 
         private async void btnNuevoUsuario_Click(object sender, EventArgs e)
@@ -88,6 +91,145 @@ namespace TaskFlow.Desktop
                 {
                     await CargarUsuariosAsync();
                 }
+            }
+        }
+
+        private async void dgvUsuarios_CellDoubleClick(
+            object sender, DataGridViewCellEventArgs e)
+        {
+            // Evitar que se abra al pulsar sobre la cabecera
+            if (e.RowIndex < 0)
+                return;
+
+            // Seleccionar la fila sobre la que se hizo doble clic
+            dgvUsuarios.ClearSelection();
+            dgvUsuarios.Rows[e.RowIndex].Selected = true;
+
+            // Abrir el formulario de edición
+            await EditarUsuarioAsync();
+        }
+
+        private void ActualizarContador()
+        {
+            int total = dgvUsuarios.Rows.Count;
+            int seleccionados = dgvUsuarios.SelectedRows.Count;
+
+            string textoSeleccionados = seleccionados == 1
+                ? "seleccionado"
+                : "seleccionados";
+
+            lblContadorUsuarios.Text =
+                $"{total} usuarios · {seleccionados} {textoSeleccionados}";
+        }
+
+        private void dgvUsuarios_SelectionChanged(object sender, EventArgs e)
+        {
+            ActualizarContador();
+
+            bool haySeleccion = dgvUsuarios.SelectedRows.Count == 1;
+
+            btnEditarUsuario.Enabled = haySeleccion;
+            btnCambiarEstado.Enabled = haySeleccion;
+
+            if (!haySeleccion)
+                return;
+
+            UsuarioDto usuario = (UsuarioDto)dgvUsuarios.SelectedRows[0].DataBoundItem;
+
+            if (usuario.Activo)
+            {
+                btnCambiarEstado.Text = "Desactivar";
+                btnCambiarEstado.BackColor = Color.Firebrick;
+            }
+            else
+            {
+                btnCambiarEstado.Text = "Activar";
+                btnCambiarEstado.BackColor = Color.ForestGreen;
+            }
+        }
+
+        private async Task EditarUsuarioAsync()
+        {
+            // Comprobar que hay un usuario seleccionado
+            if (dgvUsuarios.SelectedRows.Count == 0)
+                return;
+
+            // Obtener el usuario seleccionado
+            UsuarioDto usuario =
+                (UsuarioDto)dgvUsuarios.SelectedRows[0].DataBoundItem;
+
+            // Abrir el formulario en modo edición
+            using (FrmUsuario formulario = new FrmUsuario(usuario))
+            {
+                if (formulario.ShowDialog(this) == DialogResult.OK)
+                {
+                    // Actualizar el listado después de guardar
+                    await CargarUsuariosAsync();
+                }
+            }
+        }
+
+        private async void btnEditarUsuario_Click(object sender, EventArgs e)
+        {
+            await EditarUsuarioAsync();
+        }
+
+
+        private async void btnCambiarEstado_Click(object sender, EventArgs e)
+        {
+            if (dgvUsuarios.SelectedRows.Count != 1)
+                return;
+
+            UsuarioDto usuario = (UsuarioDto)dgvUsuarios.SelectedRows[0].DataBoundItem;
+
+            string accion = usuario.Activo ? "desactivar" : "activar";
+
+            DialogResult respuesta = MessageBox.Show(
+                $"¿Seguro que deseas {accion} a {usuario.Nombre} {usuario.Apellidos}?",
+                "Confirmar cambio de estado",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question);
+
+            if (respuesta != DialogResult.Yes)
+                return;
+
+            ActualizarUsuarioDto datos = new ActualizarUsuarioDto
+            {
+                Nombre = usuario.Nombre,
+                Apellidos = usuario.Apellidos,
+                Correo = usuario.Correo,
+                Telefono = usuario.Telefono,
+                Departamento = usuario.Departamento,
+                Puesto = usuario.Puesto,
+                Rol = usuario.Rol,
+                Activo = !usuario.Activo
+            };
+
+            try
+            {
+                HttpResponseMessage respuestaApi =
+                    await _httpClient.PutAsJsonAsync($"api/usuarios/{usuario.IdUsuario}", datos);
+
+                if (respuestaApi.IsSuccessStatusCode)
+                {
+                    await CargarUsuariosAsync();
+                }
+                else
+                {
+                    MessageBox.Show(
+                        "No se pudo cambiar el estado del usuario.",
+                        "Error",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Error);
+                }
+            }
+            catch (HttpRequestException ex)
+            {
+                MessageBox.Show(
+                    $"Error de conexión: {ex.Message}",
+                    "Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
             }
         }
     }

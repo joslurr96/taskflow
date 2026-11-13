@@ -37,9 +37,9 @@
             btnInicio = new Button();
             lblLogo = new Label();
             pnlContenido = new Panel();
+            pnlVista = new Panel();
             lblBienvenida = new Label();
             lblTitulo = new Label();
-            pnlVista = new Panel();
             pnlMenu.SuspendLayout();
             pnlContenido.SuspendLayout();
             SuspendLayout();
@@ -173,6 +173,14 @@
             pnlContenido.Size = new Size(724, 721);
             pnlContenido.TabIndex = 1;
             // 
+            // pnlVista
+            // 
+            pnlVista.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            pnlVista.Location = new Point(28, 34);
+            pnlVista.Name = "pnlVista";
+            pnlVista.Size = new Size(668, 659);
+            pnlVista.TabIndex = 2;
+            // 
             // lblBienvenida
             // 
             lblBienvenida.AutoSize = true;
@@ -194,14 +202,6 @@
             lblTitulo.Size = new Size(287, 54);
             lblTitulo.TabIndex = 0;
             lblTitulo.Text = "Panel principal";
-            // 
-            // pnlVista
-            // 
-            pnlVista.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            pnlVista.Location = new Point(28, 157);
-            pnlVista.Name = "pnlVista";
-            pnlVista.Size = new Size(668, 536);
-            pnlVista.TabIndex = 2;
             // 
             // FrmPrincipal
             // 
