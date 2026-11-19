@@ -139,7 +139,7 @@ namespace TaskFlow.Desktop
             if (usuario.Activo)
             {
                 btnCambiarEstado.Text = "Desactivar";
-                btnCambiarEstado.BackColor = Color.Firebrick;
+                btnCambiarEstado.BackColor = Color.IndianRed;
             }
             else
             {

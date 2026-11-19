@@ -331,6 +331,8 @@
             // 
             // panel1
             // 
+            panel1.BackColor = Color.White;
+            panel1.BorderStyle = BorderStyle.FixedSingle;
             panel1.Controls.Add(lblPendientes);
             panel1.Controls.Add(lblTextoPendientes);
             panel1.Location = new Point(451, 170);
@@ -342,7 +344,7 @@
             // 
             lblPendientes.AutoSize = true;
             lblPendientes.Font = new Font("Segoe UI Semibold", 18F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            lblPendientes.ForeColor = Color.FromArgb(45, 55, 72);
+            lblPendientes.ForeColor = Color.MidnightBlue;
             lblPendientes.Location = new Point(14, 46);
             lblPendientes.Name = "lblPendientes";
             lblPendientes.Size = new Size(40, 48);
@@ -353,7 +355,7 @@
             // 
             lblTextoPendientes.AutoSize = true;
             lblTextoPendientes.Font = new Font("Segoe UI", 11F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            lblTextoPendientes.ForeColor = Color.FromArgb(110, 120, 135);
+            lblTextoPendientes.ForeColor = Color.SlateGray;
             lblTextoPendientes.Location = new Point(14, 16);
             lblTextoPendientes.Name = "lblTextoPendientes";
             lblTextoPendientes.Size = new Size(118, 30);
@@ -364,7 +366,7 @@
             // 
             lblTextoTotal.AutoSize = true;
             lblTextoTotal.Font = new Font("Segoe UI", 11F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            lblTextoTotal.ForeColor = Color.FromArgb(110, 120, 135);
+            lblTextoTotal.ForeColor = Color.SlateGray;
             lblTextoTotal.Location = new Point(14, 16);
             lblTextoTotal.Name = "lblTextoTotal";
             lblTextoTotal.Size = new Size(123, 30);
@@ -375,7 +377,7 @@
             // 
             lblTotalTareas.AutoSize = true;
             lblTotalTareas.Font = new Font("Segoe UI Semibold", 18F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            lblTotalTareas.ForeColor = Color.FromArgb(45, 55, 72);
+            lblTotalTareas.ForeColor = Color.MidnightBlue;
             lblTotalTareas.Location = new Point(14, 46);
             lblTotalTareas.Name = "lblTotalTareas";
             lblTotalTareas.Size = new Size(40, 48);
@@ -384,6 +386,8 @@
             // 
             // pnlTotalTareas
             // 
+            pnlTotalTareas.BackColor = Color.White;
+            pnlTotalTareas.BorderStyle = BorderStyle.FixedSingle;
             pnlTotalTareas.Controls.Add(lblTotalTareas);
             pnlTotalTareas.Controls.Add(lblTextoTotal);
             pnlTotalTareas.Location = new Point(65, 170);

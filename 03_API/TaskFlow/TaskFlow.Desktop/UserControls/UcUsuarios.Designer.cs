@@ -51,14 +51,14 @@
             dgvUsuarios.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvUsuarios.BackgroundColor = Color.White;
             dgvUsuarios.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvUsuarios.Location = new Point(65, 240);
+            dgvUsuarios.Location = new Point(65, 242);
             dgvUsuarios.MultiSelect = false;
             dgvUsuarios.Name = "dgvUsuarios";
             dgvUsuarios.ReadOnly = true;
             dgvUsuarios.RowHeadersVisible = false;
             dgvUsuarios.RowHeadersWidth = 62;
             dgvUsuarios.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvUsuarios.Size = new Size(762, 186);
+            dgvUsuarios.Size = new Size(762, 725);
             dgvUsuarios.TabIndex = 0;
             dgvUsuarios.CellDoubleClick += dgvUsuarios_CellDoubleClick;
             dgvUsuarios.SelectionChanged += dgvUsuarios_SelectionChanged;
@@ -122,12 +122,11 @@
             btnEditarUsuario.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnEditarUsuario.BackColor = SystemColors.HotTrack;
             btnEditarUsuario.Cursor = Cursors.Hand;
-            btnEditarUsuario.Enabled = false;
             btnEditarUsuario.FlatAppearance.BorderSize = 0;
             btnEditarUsuario.FlatStyle = FlatStyle.Flat;
             btnEditarUsuario.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
             btnEditarUsuario.ForeColor = Color.White;
-            btnEditarUsuario.Location = new Point(469, 18);
+            btnEditarUsuario.Location = new Point(465, 18);
             btnEditarUsuario.Name = "btnEditarUsuario";
             btnEditarUsuario.Size = new Size(138, 59);
             btnEditarUsuario.TabIndex = 5;
@@ -140,12 +139,11 @@
             btnCambiarEstado.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnCambiarEstado.BackColor = Color.IndianRed;
             btnCambiarEstado.Cursor = Cursors.Hand;
-            btnCambiarEstado.Enabled = false;
             btnCambiarEstado.FlatAppearance.BorderSize = 0;
             btnCambiarEstado.FlatStyle = FlatStyle.Flat;
             btnCambiarEstado.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
             btnCambiarEstado.ForeColor = Color.White;
-            btnCambiarEstado.Location = new Point(624, 18);
+            btnCambiarEstado.Location = new Point(621, 18);
             btnCambiarEstado.Name = "btnCambiarEstado";
             btnCambiarEstado.Size = new Size(138, 59);
             btnCambiarEstado.TabIndex = 6;
@@ -156,7 +154,7 @@
             // lblContadorUsuarios
             // 
             lblContadorUsuarios.AutoSize = true;
-            lblContadorUsuarios.Location = new Point(0, 36);
+            lblContadorUsuarios.Location = new Point(0, 42);
             lblContadorUsuarios.Name = "lblContadorUsuarios";
             lblContadorUsuarios.Size = new Size(232, 25);
             lblContadorUsuarios.TabIndex = 7;
@@ -168,7 +166,7 @@
             pnlAcciones.Controls.Add(lblContadorUsuarios);
             pnlAcciones.Controls.Add(btnCambiarEstado);
             pnlAcciones.Controls.Add(btnEditarUsuario);
-            pnlAcciones.Location = new Point(65, 448);
+            pnlAcciones.Location = new Point(65, 984);
             pnlAcciones.Name = "pnlAcciones";
             pnlAcciones.Size = new Size(762, 95);
             pnlAcciones.TabIndex = 8;
@@ -187,7 +185,7 @@
             Controls.Add(dgvUsuarios);
             ForeColor = Color.DimGray;
             Name = "UcUsuarios";
-            Size = new Size(900, 600);
+            Size = new Size(900, 1100);
             ((System.ComponentModel.ISupportInitialize)dgvUsuarios).EndInit();
             pnlAcciones.ResumeLayout(false);
             pnlAcciones.PerformLayout();

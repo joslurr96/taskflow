@@ -20,6 +20,9 @@ namespace TaskFlow.Desktop
                 lblBienvenida.Text =
                     $"Bienvenido, {SesionUsuario.UsuarioActual.Nombre} {SesionUsuario.UsuarioActual.Apellidos}";
             }
+
+            // Mostrar automáticamente la pantalla Inicio.
+            Shown += (sender, e) => btnInicio_Click(sender, e);
         }
 
         private void btnUsuarios_Click(object sender, EventArgs e)
@@ -73,12 +76,15 @@ namespace TaskFlow.Desktop
 
         private void btnInicio_Click(object sender, EventArgs e)
         {
-            lblTitulo.Visible = true;
-            lblTitulo.Text = "Panel principal";
+            lblTitulo.Visible = false;
+            lblBienvenida.Visible = false;
 
             pnlVista.Controls.Clear();
 
-            lblBienvenida.Visible = true;
+            UcInicio inicio = new UcInicio();
+            inicio.Dock = DockStyle.Fill;
+
+            pnlVista.Controls.Add(inicio);
         }
     }
 }

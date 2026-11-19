@@ -158,6 +158,8 @@
             // 
             // panel1
             // 
+            panel1.BackColor = Color.White;
+            panel1.BorderStyle = BorderStyle.FixedSingle;
             panel1.Controls.Add(lblAbiertas);
             panel1.Controls.Add(lblTextoAbiertas);
             panel1.Location = new Point(451, 170);
@@ -169,7 +171,7 @@
             // 
             lblAbiertas.AutoSize = true;
             lblAbiertas.Font = new Font("Segoe UI Semibold", 18F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            lblAbiertas.ForeColor = Color.FromArgb(45, 55, 72);
+            lblAbiertas.ForeColor = Color.MidnightBlue;
             lblAbiertas.Location = new Point(14, 46);
             lblAbiertas.Name = "lblAbiertas";
             lblAbiertas.Size = new Size(40, 48);
@@ -180,7 +182,7 @@
             // 
             lblTextoAbiertas.AutoSize = true;
             lblTextoAbiertas.Font = new Font("Segoe UI", 11F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            lblTextoAbiertas.ForeColor = Color.FromArgb(110, 120, 135);
+            lblTextoAbiertas.ForeColor = Color.SlateGray;
             lblTextoAbiertas.Location = new Point(14, 16);
             lblTextoAbiertas.Name = "lblTextoAbiertas";
             lblTextoAbiertas.Size = new Size(92, 30);
@@ -189,6 +191,8 @@
             // 
             // pnlTotalTareas
             // 
+            pnlTotalTareas.BackColor = Color.White;
+            pnlTotalTareas.BorderStyle = BorderStyle.FixedSingle;
             pnlTotalTareas.Controls.Add(lblTotalIncidencias);
             pnlTotalTareas.Controls.Add(lblTextoTotal);
             pnlTotalTareas.Location = new Point(65, 170);
@@ -200,7 +204,7 @@
             // 
             lblTotalIncidencias.AutoSize = true;
             lblTotalIncidencias.Font = new Font("Segoe UI Semibold", 18F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            lblTotalIncidencias.ForeColor = Color.FromArgb(45, 55, 72);
+            lblTotalIncidencias.ForeColor = Color.MidnightBlue;
             lblTotalIncidencias.Location = new Point(14, 46);
             lblTotalIncidencias.Name = "lblTotalIncidencias";
             lblTotalIncidencias.Size = new Size(40, 48);
@@ -211,7 +215,7 @@
             // 
             lblTextoTotal.AutoSize = true;
             lblTextoTotal.Font = new Font("Segoe UI", 11F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            lblTextoTotal.ForeColor = Color.FromArgb(110, 120, 135);
+            lblTextoTotal.ForeColor = Color.SlateGray;
             lblTextoTotal.Location = new Point(14, 16);
             lblTextoTotal.Name = "lblTextoTotal";
             lblTextoTotal.Size = new Size(169, 30);
