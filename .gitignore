@@ -31,3 +31,6 @@ Thumbs.db
 # Configuración local de Visual Studio
 *.csproj.user
 *.slnLaunch.user
+
+# Fotografías subidas por los usuarios
+03_API/TaskFlow/TaskFlow.Api/FotografiasIncidencias/
