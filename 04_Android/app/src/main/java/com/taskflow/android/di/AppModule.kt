@@ -16,7 +16,7 @@ import com.taskflow.android.incidencias.data.IncidenciasApiService
 object AppModule {
 
     //private const val BASE_URL = "http://10.0.2.2:5126/"
-    private const val BASE_URL = "http://192.168.1.23:5126/"
+    private const val BASE_URL = "http://192.168.1.27:5126/"
 
     @Provides
     @Singleton

@@ -73,7 +73,7 @@ fun LoginScreen(
             contentAlignment = Alignment.Center
         ) {
             Image(
-                painter = painterResource(id = R.drawable.taskflow_logo),
+                painter = painterResource(id = R.drawable.taskflow_app),
                 contentDescription = "Mascota de TaskFlow",
                 modifier = Modifier
                     .size(125.dp)

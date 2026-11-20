@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -47,7 +48,6 @@ fun MainScreen(
         ) {
 
             // CABECERA CORPORATIVA
-
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -66,23 +66,8 @@ fun MainScreen(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
 
-                    Box(
-                        modifier = Modifier
-                            .size(58.dp)
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(AzulCorporativoMain),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Image(
-                            painter = painterResource(
-                                id = R.drawable.taskflow_logo
-                            ),
-                            contentDescription = "Logo de TaskFlow",
-                            modifier = Modifier
-                                .size(52.dp)
-                                .padding(4.dp)
-                        )
-                    }
+                    // LOGOTIPO ORIGINAL DE TASKFLOW
+                    LogoCapasTaskFlow()
 
                     Column(
                         verticalArrangement = Arrangement.spacedBy(3.dp)
@@ -125,7 +110,6 @@ fun MainScreen(
             }
 
             // ACCESOS PRINCIPALES
-
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -187,7 +171,9 @@ fun MainScreen(
                     onClick = onNavigateToPerfil
                 )
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(
+                    modifier = Modifier.height(16.dp)
+                )
 
                 Text(
                     text = "TASKFLOW  •  GESTIÓN EMPRESARIAL",
@@ -202,6 +188,32 @@ fun MainScreen(
     }
 }
 
+// LOGOTIPO PNG PARA LA CABECERA
+@Composable
+private fun LogoCapasTaskFlow() {
+
+    Box(
+        modifier = Modifier
+            .size(58.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(AzulCorporativoMain),
+        contentAlignment = Alignment.Center
+    ) {
+
+        Image(
+            painter = painterResource(
+                id = R.drawable.taskflow_logo2
+            ),
+            contentDescription = "Logotipo de TaskFlow",
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(4.dp),
+            contentScale = ContentScale.Fit
+        )
+    }
+}
+
+// TARJETAS DE ACCESO PRINCIPAL
 @Composable
 private fun AccesoPrincipalCard(
     titulo: String,
@@ -221,6 +233,7 @@ private fun AccesoPrincipalCard(
             defaultElevation = 1.dp
         )
     ) {
+
         Row(
             modifier = Modifier
                 .fillMaxWidth()
