@@ -69,4 +69,5 @@ dependencies {
     implementation(libs.hilt.navigation.compose)
     // Navegación entre pantallas de TaskFlow
     implementation(libs.androidx.navigation.compose)
+    implementation("androidx.compose.material:material-icons-extended")
 }

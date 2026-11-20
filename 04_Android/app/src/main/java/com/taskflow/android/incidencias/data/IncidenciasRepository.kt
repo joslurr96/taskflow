@@ -94,4 +94,24 @@ class IncidenciasRepository @Inject constructor(
             it.bytes()
         }
     }
+
+
+    suspend fun resolverIncidencia(
+        id: Int,
+        token: String,
+        descripcionResolucion: String
+    ) {
+        val respuesta = apiService.resolverIncidencia(
+            id = id,
+            token = "Bearer $token",
+            dto = ResolverIncidenciaDto(
+                descripcionResolucion = descripcionResolucion
+            )
+        )
+
+        if (!respuesta.isSuccessful) {
+            throw retrofit2.HttpException(respuesta)
+        }
+    }
+
 }

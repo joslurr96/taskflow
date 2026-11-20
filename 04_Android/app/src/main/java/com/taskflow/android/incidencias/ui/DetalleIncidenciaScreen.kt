@@ -7,16 +7,29 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+
+private val AzulMarinoInc = Color(0xFF071B3D)
+private val AzulCorporativoInc = Color(0xFF244A8F)
+private val FondoInc = Color(0xFFF3F6FB)
+private val GrisInc = Color(0xFF64748B)
+private val VerdeInc = Color(0xFF166534)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -29,11 +42,16 @@ fun DetalleIncidenciaScreen(
     val incidencia by viewModel.incidencia.collectAsState()
     val cargando by viewModel.cargando.collectAsState()
     val error by viewModel.error.collectAsState()
+    val mensaje by viewModel.mensaje.collectAsState()
     val fotografia by viewModel.fotografia.collectAsState()
     val guardandoFotografia by viewModel.guardandoFotografia.collectAsState()
-    val mensaje by viewModel.mensaje.collectAsState()
+    val resolviendo by viewModel.resolviendo.collectAsState()
 
     val context = LocalContext.current
+
+    var descripcionParaResolver by rememberSaveable(idIncidencia) {
+        mutableStateOf("")
+    }
 
     var fotografiaSeleccionada by remember(idIncidencia) {
         mutableStateOf<Uri?>(null)
@@ -43,7 +61,6 @@ fun DetalleIncidenciaScreen(
         mutableStateOf(false)
     }
 
-    // Selector de fotografías
     val selectorFotografia = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
     ) { uri ->
@@ -53,22 +70,16 @@ fun DetalleIncidenciaScreen(
         }
     }
 
-    // Cargar la incidencia
     LaunchedEffect(idIncidencia, token) {
         viewModel.cargarIncidencia(idIncidencia, token)
     }
 
-    // Cuando termina correctamente la subida, mantenemos
-    // la vista previa para evitar mostrar la fotografía antigua.
-    // Si se produce un error, permitimos reintentar.
     LaunchedEffect(guardandoFotografia, error, subidaIniciada) {
         if (subidaIniciada && !guardandoFotografia && error != null) {
             subidaIniciada = false
         }
     }
 
-    // La fotografía seleccionada tiene prioridad sobre
-    // la que está almacenada en el servidor.
     val imagenMostrada = remember(
         fotografiaSeleccionada,
         fotografia
@@ -89,23 +100,33 @@ fun DetalleIncidenciaScreen(
                     )
                 }
             }
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             null
         }
     }
 
     Scaffold(
+        containerColor = FondoInc,
         topBar = {
             TopAppBar(
-                title = { Text("Detalle de incidencia") },
+                title = {
+                    Text(
+                        text = "Detalle de incidencia",
+                        fontWeight = FontWeight.SemiBold
+                    )
+                },
                 navigationIcon = {
                     TextButton(
                         onClick = onVolver,
-                        enabled = !guardandoFotografia
+                        enabled = !guardandoFotografia && !resolviendo
                     ) {
-                        Text("Volver")
+                        Text("Volver", color = AzulCorporativoInc)
                     }
-                }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = FondoInc,
+                    titleContentColor = AzulMarinoInc
+                )
             )
         }
     ) { paddingValues ->
@@ -118,7 +139,8 @@ fun DetalleIncidenciaScreen(
             when {
                 cargando && incidencia == null -> {
                     CircularProgressIndicator(
-                        modifier = Modifier.align(Alignment.Center)
+                        modifier = Modifier.align(Alignment.Center),
+                        color = AzulCorporativoInc
                     )
                 }
 
@@ -127,14 +149,13 @@ fun DetalleIncidenciaScreen(
                         modifier = Modifier
                             .align(Alignment.Center)
                             .padding(24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         Text(
                             text = error
                                 ?: "No se ha podido cargar la incidencia."
                         )
-
-                        Spacer(modifier = Modifier.height(16.dp))
 
                         Button(
                             onClick = {
@@ -142,7 +163,10 @@ fun DetalleIncidenciaScreen(
                                     idIncidencia,
                                     token
                                 )
-                            }
+                            },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = AzulCorporativoInc
+                            )
                         ) {
                             Text("Reintentar")
                         }
@@ -156,237 +180,438 @@ fun DetalleIncidenciaScreen(
                         modifier = Modifier
                             .fillMaxSize()
                             .verticalScroll(rememberScrollState())
-                            .padding(20.dp),
+                            .padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
 
-                        // DATOS PRINCIPALES
+                        // TARJETA PRINCIPAL
 
-                        Text(
-                            text = incidenciaActual.titulo,
-                            style = MaterialTheme.typography.headlineMedium
-                        )
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(18.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = Color.White
+                            )
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(20.dp),
+                                verticalArrangement = Arrangement.spacedBy(14.dp)
+                            ) {
+                                Text(
+                                    text = incidenciaActual.titulo,
+                                    style = MaterialTheme.typography.headlineSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = AzulMarinoInc
+                                )
 
-                        HorizontalDivider()
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    val colorEstado = when (incidenciaActual.estado) {
+                                        "RESUELTA" -> Color(0xFFDCFCE7)
+                                        "ABIERTA" -> Color(0xFFFFF3CD)
+                                        "EN PROCESO" -> Color(0xFFE0EDFF)
+                                        else -> Color(0xFFE2E8F0)
+                                    }
 
-                        DatoIncidencia(
-                            "Estado",
-                            incidenciaActual.estado
-                        )
+                                    val textoEstado = when (incidenciaActual.estado) {
+                                        "RESUELTA" -> VerdeInc
+                                        "ABIERTA" -> Color(0xFF92400E)
+                                        "EN PROCESO" -> AzulCorporativoInc
+                                        else -> GrisInc
+                                    }
 
-                        DatoIncidencia(
-                            "Prioridad",
-                            incidenciaActual.prioridad
-                        )
+                                    EtiquetaIncidencia(
+                                        texto = incidenciaActual.estado,
+                                        fondo = colorEstado,
+                                        textoColor = textoEstado
+                                    )
 
-                        DatoIncidencia(
-                            "Descripción",
-                            incidenciaActual.descripcion
-                        )
+                                    val colorPrioridad = when (incidenciaActual.prioridad) {
+                                        "ALTA" -> Color(0xFFFFE4E6)
+                                        "MEDIA" -> Color(0xFFFFF3CD)
+                                        "BAJA" -> Color(0xFFDCFCE7)
+                                        else -> Color(0xFFE2E8F0)
+                                    }
 
-                        HorizontalDivider()
+                                    val textoPrioridad = when (incidenciaActual.prioridad) {
+                                        "ALTA" -> Color(0xFFB91C1C)
+                                        "MEDIA" -> Color(0xFF92400E)
+                                        "BAJA" -> VerdeInc
+                                        else -> GrisInc
+                                    }
+
+                                    EtiquetaIncidencia(
+                                        texto = "PRIORIDAD ${incidenciaActual.prioridad}",
+                                        fondo = colorPrioridad,
+                                        textoColor = textoPrioridad
+                                    )
+                                }
+
+                                HorizontalDivider(
+                                    color = Color(0xFFE2E8F0)
+                                )
+
+                                DatoIncidencia(
+                                    "Descripción",
+                                    incidenciaActual.descripcion
+                                )
+                            }
+                        }
 
                         // INFORMACIÓN GENERAL
 
-                        Text(
-                            text = "Información general",
-                            style = MaterialTheme.typography.titleLarge
-                        )
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(18.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = Color.White
+                            )
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(20.dp),
+                                verticalArrangement = Arrangement.spacedBy(16.dp)
+                            ) {
+                                Text(
+                                    text = "Información general",
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = AzulMarinoInc
+                                )
 
-                        DatoIncidencia(
-                            "Fecha de creación",
-                            incidenciaActual.fechaCreacion
-                        )
+                                DatoIncidencia(
+                                    "Fecha de creación",
+                                    formatearFechaInc(
+                                        incidenciaActual.fechaCreacion
+                                    )
+                                )
 
-                        DatoIncidencia(
-                            "ID de incidencia",
-                            incidenciaActual.idIncidencia.toString()
-                        )
-
-                        DatoIncidencia(
-                            "ID del creador",
-                            incidenciaActual.idCreador.toString()
-                        )
-
-                        DatoIncidencia(
-                            "ID del responsable",
-                            incidenciaActual.idResponsable?.toString()
-                                ?: "Sin asignar"
-                        )
-
-                        DatoIncidencia(
-                            "Tarea relacionada",
-                            incidenciaActual.idTarea?.toString()
-                                ?: "Sin tarea relacionada"
-                        )
-
-                        HorizontalDivider()
+                                DatoIncidencia(
+                                    "Tarea relacionada",
+                                    incidenciaActual.idTarea?.let {
+                                        "Tarea #$it"
+                                    } ?: "Sin tarea relacionada"
+                                )
+                            }
+                        }
 
                         // RESOLUCIÓN
 
-                        Text(
-                            text = "Resolución",
-                            style = MaterialTheme.typography.titleLarge
-                        )
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(18.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = Color.White
+                            )
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(20.dp),
+                                verticalArrangement = Arrangement.spacedBy(16.dp)
+                            ) {
+                                Text(
+                                    text = "Resolución",
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = AzulMarinoInc
+                                )
 
-                        DatoIncidencia(
-                            "Descripción de resolución",
-                            incidenciaActual.descripcionResolucion
-                                ?: "Pendiente de resolución"
-                        )
+                                if (incidenciaActual.estado == "RESUELTA") {
 
-                        DatoIncidencia(
-                            "Fecha de resolución",
-                            incidenciaActual.fechaResolucion
-                                ?: "No resuelta"
-                        )
+                                    Surface(
+                                        color = Color(0xFFDCFCE7),
+                                        shape = RoundedCornerShape(10.dp)
+                                    ) {
+                                        Text(
+                                            text = "Incidencia resuelta",
+                                            color = VerdeInc,
+                                            fontWeight = FontWeight.SemiBold,
+                                            modifier = Modifier.padding(12.dp)
+                                        )
+                                    }
 
-                        HorizontalDivider()
+                                    DatoIncidencia(
+                                        "Descripción de resolución",
+                                        incidenciaActual.descripcionResolucion
+                                            ?: "Sin descripción"
+                                    )
+
+                                    DatoIncidencia(
+                                        "Fecha de resolución",
+                                        formatearFechaInc(
+                                            incidenciaActual.fechaResolucion,
+                                            "No disponible"
+                                        )
+                                    )
+
+                                } else {
+
+                                    Text(
+                                        text = "Describe cómo se ha solucionado la incidencia.",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = GrisInc
+                                    )
+
+                                    OutlinedTextField(
+                                        value = descripcionParaResolver,
+                                        onValueChange = {
+                                            descripcionParaResolver = it
+                                        },
+                                        label = {
+                                            Text("Descripción de la resolución")
+                                        },
+                                        placeholder = {
+                                            Text("Ej.: Se ha sustituido el componente defectuoso y se ha comprobado su funcionamiento.")
+                                        },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        minLines = 3,
+                                        maxLines = 6,
+                                        enabled = !resolviendo && !guardandoFotografia,
+                                        shape = RoundedCornerShape(12.dp),
+                                        colors = OutlinedTextFieldDefaults.colors(
+                                            focusedBorderColor = AzulCorporativoInc,
+                                            focusedLabelColor = AzulCorporativoInc
+                                        )
+                                    )
+
+                                    Button(
+                                        onClick = {
+                                            viewModel.resolverIncidencia(
+                                                id = idIncidencia,
+                                                token = token,
+                                                descripcionResolucion =
+                                                    descripcionParaResolver
+                                            )
+                                        },
+                                        enabled = !resolviendo &&
+                                                !guardandoFotografia &&
+                                                descripcionParaResolver.isNotBlank(),
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(50.dp),
+                                        shape = RoundedCornerShape(12.dp),
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = AzulCorporativoInc
+                                        )
+                                    ) {
+                                        if (resolviendo) {
+                                            CircularProgressIndicator(
+                                                modifier = Modifier.size(20.dp),
+                                                strokeWidth = 2.dp,
+                                                color = Color.White
+                                            )
+                                        } else {
+                                            Text("Resolver incidencia")
+                                        }
+                                    }
+
+                                    Text(
+                                        text = "Solo el responsable asignado puede resolver esta incidencia.",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = GrisInc
+                                    )
+                                }
+                            }
+                        }
 
                         // FOTOGRAFÍA
 
-                        Text(
-                            text = "Fotografía",
-                            style = MaterialTheme.typography.titleLarge
-                        )
-
-                        if (imagenMostrada != null) {
-                            Image(
-                                bitmap = imagenMostrada.asImageBitmap(),
-                                contentDescription =
-                                    "Fotografía de la incidencia",
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(220.dp),
-                                contentScale = ContentScale.Fit
-                            )
-                        } else {
-                            Text(
-                                text = if (
-                                    incidenciaActual.rutaFotografia.isNullOrBlank()
-                                ) {
-                                    "Sin fotografía adjunta"
-                                } else {
-                                    "No se ha podido mostrar la fotografía."
-                                },
-                                style = MaterialTheme.typography.bodyMedium
-                            )
-                        }
-
-                        // Estado de la fotografía seleccionada
-                        if (fotografiaSeleccionada != null) {
-                            Text(
-                                text = when {
-                                    guardandoFotografia ->
-                                        "Guardando la nueva fotografía..."
-
-                                    subidaIniciada ->
-                                        "Fotografía enviada. Vista previa actualizada."
-
-                                    else ->
-                                        "Vista previa de la nueva fotografía"
-                                },
-                                color = MaterialTheme.colorScheme.primary,
-                                style = MaterialTheme.typography.labelLarge
-                            )
-                        }
-
-                        // Elegir fotografía
-                        OutlinedButton(
-                            onClick = {
-                                selectorFotografia.launch("image/*")
-                            },
+                        Card(
                             modifier = Modifier.fillMaxWidth(),
-                            enabled = !guardandoFotografia && !cargando
-                        ) {
-                            Text(
-                                when {
-                                    fotografiaSeleccionada != null &&
-                                            !subidaIniciada ->
-                                        "Elegir otra fotografía"
-
-                                    incidenciaActual.rutaFotografia.isNullOrBlank() ->
-                                        "Añadir fotografía"
-
-                                    else ->
-                                        "Sustituir fotografía"
-                                }
+                            shape = RoundedCornerShape(18.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = Color.White
                             )
-                        }
-
-                        // Guardar o cancelar
-                        if (
-                            fotografiaSeleccionada != null &&
-                            !subidaIniciada
                         ) {
-                            Button(
-                                onClick = {
-                                    fotografiaSeleccionada?.let { uri ->
-                                        subidaIniciada = true
-
-                                        viewModel.subirFotografia(
-                                            id = idIncidencia,
-                                            token = token,
-                                            uri = uri,
-                                            context = context
-                                        )
-                                    }
-                                },
-                                modifier = Modifier.fillMaxWidth(),
-                                enabled = !guardandoFotografia && !cargando
+                            Column(
+                                modifier = Modifier.padding(20.dp),
+                                verticalArrangement = Arrangement.spacedBy(16.dp)
                             ) {
-                                Text("Guardar fotografía")
-                            }
-
-                            TextButton(
-                                onClick = {
-                                    fotografiaSeleccionada = null
-                                    subidaIniciada = false
-                                },
-                                modifier = Modifier.fillMaxWidth(),
-                                enabled = !guardandoFotografia
-                            ) {
-                                Text("Cancelar cambio")
-                            }
-                        }
-
-                        // Indicador de subida
-                        if (guardandoFotografia) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement =
-                                    Arrangement.spacedBy(12.dp)
-                            ) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(24.dp),
-                                    strokeWidth = 2.dp
+                                Text(
+                                    text = "Fotografía",
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = AzulMarinoInc
                                 )
 
-                                Text("Guardando fotografía...")
+                                if (imagenMostrada != null) {
+                                    Image(
+                                        bitmap = imagenMostrada.asImageBitmap(),
+                                        contentDescription =
+                                            "Fotografía de la incidencia",
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(220.dp),
+                                        contentScale = ContentScale.Fit
+                                    )
+                                } else {
+                                    Text(
+                                        text = if (
+                                            incidenciaActual.rutaFotografia.isNullOrBlank()
+                                        ) {
+                                            "Sin fotografía adjunta"
+                                        } else {
+                                            "No se ha podido mostrar la fotografía."
+                                        },
+                                        color = GrisInc
+                                    )
+                                }
+
+                                if (fotografiaSeleccionada != null) {
+                                    Text(
+                                        text = when {
+                                            guardandoFotografia ->
+                                                "Guardando la nueva fotografía..."
+
+                                            subidaIniciada ->
+                                                "Fotografía enviada. Vista previa actualizada."
+
+                                            else ->
+                                                "Vista previa de la nueva fotografía"
+                                        },
+                                        color = AzulCorporativoInc,
+                                        style = MaterialTheme.typography.labelLarge
+                                    )
+                                }
+
+                                OutlinedButton(
+                                    onClick = {
+                                        selectorFotografia.launch("image/*")
+                                    },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    enabled = !guardandoFotografia &&
+                                            !cargando && !resolviendo,
+                                    shape = RoundedCornerShape(12.dp)
+                                ) {
+                                    Text(
+                                        when {
+                                            fotografiaSeleccionada != null &&
+                                                    !subidaIniciada ->
+                                                "Elegir otra fotografía"
+
+                                            incidenciaActual.rutaFotografia.isNullOrBlank() ->
+                                                "Añadir fotografía"
+
+                                            else ->
+                                                "Sustituir fotografía"
+                                        }
+                                    )
+                                }
+
+                                if (
+                                    fotografiaSeleccionada != null &&
+                                    !subidaIniciada
+                                ) {
+                                    Button(
+                                        onClick = {
+                                            fotografiaSeleccionada?.let { uri ->
+                                                subidaIniciada = true
+
+                                                viewModel.subirFotografia(
+                                                    id = idIncidencia,
+                                                    token = token,
+                                                    uri = uri,
+                                                    context = context
+                                                )
+                                            }
+                                        },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        enabled = !guardandoFotografia &&
+                                                !cargando && !resolviendo,
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = AzulCorporativoInc
+                                        )
+                                    ) {
+                                        Text("Guardar fotografía")
+                                    }
+
+                                    TextButton(
+                                        onClick = {
+                                            fotografiaSeleccionada = null
+                                            subidaIniciada = false
+                                        },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        enabled = !guardandoFotografia
+                                    ) {
+                                        Text("Cancelar cambio")
+                                    }
+                                }
+
+                                if (guardandoFotografia) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement =
+                                            Arrangement.spacedBy(12.dp)
+                                    ) {
+                                        CircularProgressIndicator(
+                                            modifier = Modifier.size(24.dp),
+                                            strokeWidth = 2.dp,
+                                            color = AzulCorporativoInc
+                                        )
+
+                                        Text("Guardando fotografía...")
+                                    }
+                                }
                             }
                         }
 
-                        // Confirmación
+                        // MENSAJES
+
                         if (mensaje != null) {
-                            Text(
-                                text = mensaje ?: "",
-                                color = MaterialTheme.colorScheme.primary,
-                                style = MaterialTheme.typography.bodyMedium
-                            )
+                            Surface(
+                                color = Color(0xFFDCFCE7),
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(
+                                    text = mensaje ?: "",
+                                    color = VerdeInc,
+                                    modifier = Modifier.padding(16.dp)
+                                )
+                            }
                         }
 
-                        // Errores
                         if (error != null) {
-                            Text(
-                                text = error ?: "",
-                                color = MaterialTheme.colorScheme.error,
-                                style = MaterialTheme.typography.bodyMedium
-                            )
+                            Surface(
+                                color = Color(0xFFFFE4E6),
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(
+                                    text = error ?: "",
+                                    color = Color(0xFFB91C1C),
+                                    modifier = Modifier.padding(16.dp)
+                                )
+                            }
                         }
+
+                        Spacer(modifier = Modifier.height(8.dp))
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun EtiquetaIncidencia(
+    texto: String,
+    fondo: Color,
+    textoColor: Color
+) {
+    Surface(
+        color = fondo,
+        shape = RoundedCornerShape(8.dp)
+    ) {
+        Text(
+            text = texto,
+            color = textoColor,
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(
+                horizontal = 10.dp,
+                vertical = 7.dp
+            )
+        )
     }
 }
 
@@ -400,13 +625,35 @@ private fun DatoIncidencia(
     ) {
         Text(
             text = etiqueta,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary
+            style = MaterialTheme.typography.labelMedium,
+            color = AzulCorporativoInc
         )
 
         Text(
             text = valor,
-            style = MaterialTheme.typography.bodyLarge
+            style = MaterialTheme.typography.bodyLarge,
+            color = AzulMarinoInc
         )
+    }
+}
+
+private fun formatearFechaInc(
+    fecha: String?,
+    valorVacio: String = "No disponible"
+): String {
+    if (fecha.isNullOrBlank()) return valorVacio
+
+    return try {
+        LocalDateTime.parse(fecha).format(
+            DateTimeFormatter.ofPattern("dd/MM/yyyy · HH:mm")
+        )
+    } catch (_: Exception) {
+        try {
+            LocalDate.parse(fecha).format(
+                DateTimeFormatter.ofPattern("dd/MM/yyyy")
+            )
+        } catch (_: Exception) {
+            fecha
+        }
     }
 }

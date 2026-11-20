@@ -1,14 +1,26 @@
 package com.taskflow.android.tareas.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+
+private val AzulMarinoTarea = Color(0xFF071B3D)
+private val AzulCorporativoTarea = Color(0xFF244A8F)
+private val FondoTarea = Color(0xFFF3F6FB)
+private val GrisTarea = Color(0xFF64748B)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -44,14 +56,24 @@ fun DetalleTareaScreen(
     }
 
     Scaffold(
+        containerColor = FondoTarea,
         topBar = {
             TopAppBar(
-                title = { Text("Detalle de tarea") },
+                title = {
+                    Text(
+                        "Detalle de tarea",
+                        fontWeight = FontWeight.SemiBold
+                    )
+                },
                 navigationIcon = {
                     TextButton(onClick = onVolver) {
-                        Text("Volver")
+                        Text("Volver", color = AzulCorporativoTarea)
                     }
-                }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = FondoTarea,
+                    titleContentColor = AzulMarinoTarea
+                )
             )
         }
     ) { paddingValues ->
@@ -64,7 +86,8 @@ fun DetalleTareaScreen(
             when {
                 cargando -> {
                     CircularProgressIndicator(
-                        modifier = Modifier.align(Alignment.Center)
+                        modifier = Modifier.align(Alignment.Center),
+                        color = AzulCorporativoTarea
                     )
                 }
 
@@ -96,156 +119,256 @@ fun DetalleTareaScreen(
                         modifier = Modifier
                             .fillMaxSize()
                             .verticalScroll(rememberScrollState())
-                            .padding(20.dp),
+                            .padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
 
-                        Text(
-                            text = tareaActual.titulo,
-                            style = MaterialTheme.typography.headlineMedium
-                        )
-
-                        HorizontalDivider()
-
-                        DatoTarea("Estado actual", tareaActual.estado)
-                        DatoTarea("Prioridad", tareaActual.prioridad)
-                        DatoTarea("Área", tareaActual.area)
-
-                        DatoTarea(
-                            "Descripción",
-                            tareaActual.descripcion ?: "Sin descripción"
-                        )
-
-                        HorizontalDivider()
-
-                        Text(
-                            text = "Actualizar estado",
-                            style = MaterialTheme.typography.titleLarge
-                        )
-
-                        ExposedDropdownMenuBox(
-                            expanded = menuExpandido,
-                            onExpandedChange = {
-                                if (!guardando) {
-                                    menuExpandido = !menuExpandido
-                                }
-                            }
-                        ) {
-                            OutlinedTextField(
-                                value = estadoSeleccionado,
-                                onValueChange = {},
-                                readOnly = true,
-                                enabled = !guardando,
-                                label = { Text("Nuevo estado") },
-                                trailingIcon = {
-                                    ExposedDropdownMenuDefaults.TrailingIcon(
-                                        expanded = menuExpandido
-                                    )
-                                },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .menuAnchor(
-                                        ExposedDropdownMenuAnchorType.PrimaryNotEditable
-                                    )
+                        // INFORMACIÓN PRINCIPAL
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(18.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = Color.White
                             )
-
-                            ExposedDropdownMenu(
-                                expanded = menuExpandido,
-                                onDismissRequest = {
-                                    menuExpandido = false
-                                }
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(20.dp),
+                                verticalArrangement = Arrangement.spacedBy(14.dp)
                             ) {
-                                estados.forEach { estado ->
-                                    DropdownMenuItem(
-                                        text = { Text(estado) },
-                                        onClick = {
-                                            estadoSeleccionado = estado
-                                            menuExpandido = false
+                                Text(
+                                    text = tareaActual.titulo,
+                                    style = MaterialTheme.typography.headlineSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = AzulMarinoTarea
+                                )
+
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    EtiquetaTarea(
+                                        texto = tareaActual.estado,
+                                        fondo = Color(0xFFE0EDFF),
+                                        textoColor = AzulCorporativoTarea
+                                    )
+
+                                    EtiquetaTarea(
+                                        texto = "PRIORIDAD ${tareaActual.prioridad}",
+                                        fondo = when (tareaActual.prioridad) {
+                                            "ALTA" -> Color(0xFFFFE4E6)
+                                            "MEDIA" -> Color(0xFFFFF3CD)
+                                            else -> Color(0xFFDCFCE7)
+                                        },
+                                        textoColor = when (tareaActual.prioridad) {
+                                            "ALTA" -> Color(0xFFB91C1C)
+                                            "MEDIA" -> Color(0xFF92400E)
+                                            else -> Color(0xFF166534)
                                         }
                                     )
                                 }
+
+                                HorizontalDivider(color = Color(0xFFE2E8F0))
+
+                                DatoTarea(
+                                    "Área",
+                                    tareaActual.area
+                                )
+
+                                DatoTarea(
+                                    "Descripción",
+                                    tareaActual.descripcion
+                                        ?.takeIf { it.isNotBlank() }
+                                        ?: "Sin descripción"
+                                )
                             }
                         }
 
-                        Button(
-                            onClick = {
-                                viewModel.actualizarEstado(
-                                    id = idTarea,
-                                    nuevoEstado = estadoSeleccionado,
-                                    token = token
-                                )
-                            },
+                        // ACTUALIZACIÓN DEL ESTADO
+                        Card(
                             modifier = Modifier.fillMaxWidth(),
-                            enabled = !guardando &&
-                                    estadoSeleccionado != tareaActual.estado
+                            shape = RoundedCornerShape(18.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = Color.White
+                            )
                         ) {
-                            if (guardando) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(20.dp),
-                                    strokeWidth = 2.dp
+                            Column(
+                                modifier = Modifier.padding(20.dp),
+                                verticalArrangement = Arrangement.spacedBy(16.dp)
+                            ) {
+                                Text(
+                                    text = "Actualizar estado",
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = AzulMarinoTarea
                                 )
-                            } else {
-                                Text("Guardar estado")
+
+                                ExposedDropdownMenuBox(
+                                    expanded = menuExpandido,
+                                    onExpandedChange = {
+                                        if (!guardando) {
+                                            menuExpandido = !menuExpandido
+                                        }
+                                    }
+                                ) {
+                                    OutlinedTextField(
+                                        value = estadoSeleccionado,
+                                        onValueChange = {},
+                                        readOnly = true,
+                                        enabled = !guardando,
+                                        label = { Text("Nuevo estado") },
+                                        trailingIcon = {
+                                            ExposedDropdownMenuDefaults.TrailingIcon(
+                                                expanded = menuExpandido
+                                            )
+                                        },
+                                        shape = RoundedCornerShape(12.dp),
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .menuAnchor(
+                                                ExposedDropdownMenuAnchorType.PrimaryNotEditable
+                                            )
+                                    )
+
+                                    ExposedDropdownMenu(
+                                        expanded = menuExpandido,
+                                        onDismissRequest = {
+                                            menuExpandido = false
+                                        }
+                                    ) {
+                                        estados.forEach { estado ->
+                                            DropdownMenuItem(
+                                                text = { Text(estado) },
+                                                onClick = {
+                                                    estadoSeleccionado = estado
+                                                    menuExpandido = false
+                                                }
+                                            )
+                                        }
+                                    }
+                                }
+
+                                Button(
+                                    onClick = {
+                                        viewModel.actualizarEstado(
+                                            id = idTarea,
+                                            nuevoEstado = estadoSeleccionado,
+                                            token = token
+                                        )
+                                    },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(50.dp),
+                                    enabled = !guardando &&
+                                            estadoSeleccionado != tareaActual.estado,
+                                    shape = RoundedCornerShape(12.dp),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = AzulCorporativoTarea
+                                    )
+                                ) {
+                                    if (guardando) {
+                                        CircularProgressIndicator(
+                                            modifier = Modifier.size(20.dp),
+                                            strokeWidth = 2.dp,
+                                            color = Color.White
+                                        )
+                                    } else {
+                                        Text("Guardar estado")
+                                    }
+                                }
+
+                                if (mensaje != null) {
+                                    Text(
+                                        text = mensaje!!,
+                                        color = Color(0xFF166534)
+                                    )
+                                }
+
+                                if (error != null) {
+                                    Text(
+                                        text = error!!,
+                                        color = MaterialTheme.colorScheme.error
+                                    )
+                                }
                             }
                         }
 
-                        if (mensaje != null) {
-                            Text(
-                                text = mensaje!!,
-                                color = MaterialTheme.colorScheme.primary
+                        // FECHAS
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(18.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = Color.White
                             )
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(20.dp),
+                                verticalArrangement = Arrangement.spacedBy(16.dp)
+                            ) {
+                                Text(
+                                    text = "Fechas de la tarea",
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = AzulMarinoTarea
+                                )
+
+                                DatoTarea(
+                                    "Fecha de creación",
+                                    formatearFechaTarea(tareaActual.fechaCreacion)
+                                )
+
+                                DatoTarea(
+                                    "Inicio previsto",
+                                    formatearFechaTarea(
+                                        tareaActual.fechaInicioPrevista,
+                                        "No establecido"
+                                    )
+                                )
+
+                                DatoTarea(
+                                    "Fecha límite",
+                                    formatearFechaTarea(
+                                        tareaActual.fechaLimite,
+                                        "No establecida"
+                                    )
+                                )
+
+                                DatoTarea(
+                                    "Fecha de finalización",
+                                    formatearFechaTarea(
+                                        tareaActual.fechaFinalizacion,
+                                        "No finalizada"
+                                    )
+                                )
+                            }
                         }
 
-                        if (error != null) {
-                            Text(
-                                text = error!!,
-                                color = MaterialTheme.colorScheme.error
-                            )
-                        }
-
-                        HorizontalDivider()
-
-                        DatoTarea(
-                            "Fecha de creación",
-                            tareaActual.fechaCreacion
-                        )
-
-                        DatoTarea(
-                            "Inicio previsto",
-                            tareaActual.fechaInicioPrevista ?: "No establecido"
-                        )
-
-                        DatoTarea(
-                            "Fecha límite",
-                            tareaActual.fechaLimite ?: "No establecida"
-                        )
-
-                        DatoTarea(
-                            "Fecha de finalización",
-                            tareaActual.fechaFinalizacion ?: "No finalizada"
-                        )
-
-                        HorizontalDivider()
-
-                        DatoTarea(
-                            "ID de tarea",
-                            tareaActual.idTarea.toString()
-                        )
-
-                        DatoTarea(
-                            "ID del creador",
-                            tareaActual.idCreador.toString()
-                        )
-
-                        DatoTarea(
-                            "ID del empleado asignado",
-                            tareaActual.idAsignado?.toString()
-                                ?: "Sin asignar"
-                        )
+                        Spacer(modifier = Modifier.height(8.dp))
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun EtiquetaTarea(
+    texto: String,
+    fondo: Color,
+    textoColor: Color
+) {
+    Surface(
+        color = fondo,
+        shape = RoundedCornerShape(8.dp)
+    ) {
+        Text(
+            text = texto,
+            color = textoColor,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(
+                horizontal = 10.dp,
+                vertical = 7.dp
+            )
+        )
     }
 }
 
@@ -259,13 +382,39 @@ private fun DatoTarea(
     ) {
         Text(
             text = etiqueta,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary
+            style = MaterialTheme.typography.labelMedium,
+            color = AzulCorporativoTarea
         )
 
         Text(
             text = valor,
-            style = MaterialTheme.typography.bodyLarge
+            style = MaterialTheme.typography.bodyLarge,
+            color = AzulMarinoTarea
         )
+    }
+}
+
+private fun formatearFechaTarea(
+    fecha: String?,
+    valorVacio: String = "No disponible"
+): String {
+    if (fecha.isNullOrBlank()) return valorVacio
+
+    return try {
+        val fechaHora = LocalDateTime.parse(fecha)
+
+        fechaHora.format(
+            DateTimeFormatter.ofPattern("dd/MM/yyyy · HH:mm")
+        )
+    } catch (_: Exception) {
+        try {
+            val soloFecha = LocalDate.parse(fecha)
+
+            soloFecha.format(
+                DateTimeFormatter.ofPattern("dd/MM/yyyy")
+            )
+        } catch (_: Exception) {
+            fecha
+        }
     }
 }

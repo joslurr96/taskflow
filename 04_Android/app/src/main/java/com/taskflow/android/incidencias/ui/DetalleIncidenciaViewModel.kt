@@ -26,11 +26,15 @@ class DetalleIncidenciaViewModel @Inject constructor(
     private val repository: IncidenciasRepository
 ) : ViewModel() {
 
+    // DATOS DE LA INCIDENCIA
+
     private val _incidencia = MutableStateFlow<IncidenciaDto?>(null)
     val incidencia: StateFlow<IncidenciaDto?> = _incidencia
 
     private val _cargando = MutableStateFlow(false)
     val cargando: StateFlow<Boolean> = _cargando
+
+    // FOTOGRAFÍA
 
     private val _guardandoFotografia = MutableStateFlow(false)
     val guardandoFotografia: StateFlow<Boolean> = _guardandoFotografia
@@ -38,17 +42,27 @@ class DetalleIncidenciaViewModel @Inject constructor(
     private val _fotografia = MutableStateFlow<ByteArray?>(null)
     val fotografia: StateFlow<ByteArray?> = _fotografia
 
+    // RESOLUCIÓN DE INCIDENCIAS
+
+    private val _resolviendo = MutableStateFlow(false)
+    val resolviendo: StateFlow<Boolean> = _resolviendo
+
+    // MENSAJES Y ERRORES
+
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error
 
     private val _mensaje = MutableStateFlow<String?>(null)
     val mensaje: StateFlow<String?> = _mensaje
 
+    // CARGAR INCIDENCIA
+
     fun cargarIncidencia(
         id: Int,
         token: String
     ) {
         viewModelScope.launch {
+
             _cargando.value = true
             _error.value = null
             _incidencia.value = null
@@ -93,6 +107,75 @@ class DetalleIncidenciaViewModel @Inject constructor(
         }
     }
 
+    // RESOLVER INCIDENCIA
+
+    fun resolverIncidencia(
+        id: Int,
+        token: String,
+        descripcionResolucion: String
+    ) {
+        if (_resolviendo.value) return
+
+        if (descripcionResolucion.isBlank()) {
+            _error.value =
+                "Debes escribir una descripción de la resolución."
+            return
+        }
+
+        if (_incidencia.value?.estado == "RESUELTA") {
+            _error.value = "Esta incidencia ya está resuelta."
+            return
+        }
+
+        viewModelScope.launch {
+
+            _resolviendo.value = true
+            _error.value = null
+            _mensaje.value = null
+
+            try {
+                repository.resolverIncidencia(
+                    id = id,
+                    token = token,
+                    descripcionResolucion = descripcionResolucion.trim()
+                )
+
+                // Actualizar la incidencia después de resolverla.
+                // No borramos la fotografía que ya está cargada.
+                _incidencia.value = getIncidenciaUseCase(
+                    id = id,
+                    token = token
+                )
+
+                _mensaje.value =
+                    "Incidencia resuelta correctamente."
+
+            } catch (e: HttpException) {
+                _error.value = when (e.code()) {
+                    400 -> "Los datos de resolución no son válidos."
+                    401 -> "Tu sesión no es válida o ha caducado."
+                    403 -> "No tienes permisos para resolver esta incidencia."
+                    404 -> "La incidencia no existe."
+                    409 -> "La incidencia no puede resolverse en su estado actual."
+                    else -> "Error del servidor: ${e.code()}"
+                }
+
+            } catch (e: IOException) {
+                _error.value =
+                    "No se ha podido conectar con el servidor."
+
+            } catch (e: Exception) {
+                _error.value =
+                    "No se pudo resolver la incidencia."
+
+            } finally {
+                _resolviendo.value = false
+            }
+        }
+    }
+
+    // SUBIR O SUSTITUIR FOTOGRAFÍA
+
     fun subirFotografia(
         id: Int,
         token: String,
@@ -102,16 +185,20 @@ class DetalleIncidenciaViewModel @Inject constructor(
         if (_guardandoFotografia.value) return
 
         viewModelScope.launch {
+
             _guardandoFotografia.value = true
             _error.value = null
             _mensaje.value = null
 
             try {
                 val parte = withContext(Dispatchers.IO) {
+
                     val resolver = context.contentResolver
 
                     val tipo = resolver.getType(uri)
-                        ?: throw IOException("No se reconoce el formato.")
+                        ?: throw IOException(
+                            "No se reconoce el formato."
+                        )
 
                     if (tipo !in listOf(
                             "image/jpeg",
@@ -119,21 +206,27 @@ class DetalleIncidenciaViewModel @Inject constructor(
                             "image/webp"
                         )
                     ) {
-                        throw IOException("Formato de imagen no permitido.")
+                        throw IOException(
+                            "Formato de imagen no permitido."
+                        )
                     }
 
                     val bytes = resolver.openInputStream(uri)?.use { stream ->
+
                         val limite = 5 * 1024 * 1024
                         val buffer = ByteArray(limite + 1)
                         var total = 0
 
                         while (total < buffer.size) {
+
                             val leidos = stream.read(
                                 buffer,
                                 total,
                                 buffer.size - total
                             )
+
                             if (leidos == -1) break
+
                             total += leidos
                         }
 
@@ -144,7 +237,10 @@ class DetalleIncidenciaViewModel @Inject constructor(
                         }
 
                         buffer.copyOf(total)
-                    } ?: throw IOException("No se pudo leer la fotografía.")
+
+                    } ?: throw IOException(
+                        "No se pudo leer la fotografía."
+                    )
 
                     val extension = when (tipo) {
                         "image/png" -> "png"
@@ -171,10 +267,23 @@ class DetalleIncidenciaViewModel @Inject constructor(
                     fotografia = parte
                 )
 
-                _mensaje.value = "Fotografía guardada correctamente."
+                _mensaje.value =
+                    "Fotografía guardada correctamente."
 
-                // Volver a consultar la incidencia y su fotografía.
+                // Recargar los datos y la fotografía actualizada.
                 cargarIncidencia(id, token)
+
+            } catch (e: HttpException) {
+                _error.value = when (e.code()) {
+                    401 -> "Tu sesión no es válida o ha caducado."
+                    403 -> "No tienes permisos para modificar esta incidencia."
+                    404 -> "La incidencia no existe."
+                    else -> "Error al subir la fotografía: ${e.code()}"
+                }
+
+            } catch (e: IOException) {
+                _error.value =
+                    "No se pudo leer o enviar la fotografía."
 
             } catch (e: Exception) {
                 _error.value =

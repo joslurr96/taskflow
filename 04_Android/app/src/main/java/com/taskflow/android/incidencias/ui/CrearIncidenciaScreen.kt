@@ -1,5 +1,6 @@
 package com.taskflow.android.incidencias.ui
 
+import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -19,7 +20,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import android.graphics.BitmapFactory
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -29,10 +29,17 @@ fun CrearIncidenciaScreen(
     onIncidenciaCreada: () -> Unit,
     viewModel: CrearIncidenciaViewModel = hiltViewModel()
 ) {
-
     var titulo by rememberSaveable { mutableStateOf("") }
     var descripcion by rememberSaveable { mutableStateOf("") }
     var prioridad by rememberSaveable { mutableStateOf("MEDIA") }
+
+    var idTareaSeleccionada by rememberSaveable {
+        mutableStateOf<Int?>(null)
+    }
+
+    var desplegableTareasAbierto by remember {
+        mutableStateOf(false)
+    }
 
     var fotografiaUri by rememberSaveable {
         mutableStateOf<Uri?>(null)
@@ -50,10 +57,23 @@ fun CrearIncidenciaScreen(
     val creadaCorrectamente by viewModel.creadaCorrectamente.collectAsState()
     val error by viewModel.error.collectAsState()
 
+    val tareas by viewModel.tareas.collectAsState()
+    val cargandoTareas by viewModel.cargandoTareas.collectAsState()
+    val errorTareas by viewModel.errorTareas.collectAsState()
+
+    // Cargar las tareas del empleado al abrir la pantalla.
+    LaunchedEffect(token) {
+        viewModel.cargarTareas(token)
+    }
+
     LaunchedEffect(creadaCorrectamente) {
         if (creadaCorrectamente) {
             onIncidenciaCreada()
         }
+    }
+
+    val tareaSeleccionada = tareas.firstOrNull {
+        it.idTarea == idTareaSeleccionada
     }
 
     Scaffold(
@@ -91,6 +111,10 @@ fun CrearIncidenciaScreen(
                 style = MaterialTheme.typography.bodyMedium
             )
 
+            // --------------------------------------------------
+            // TÍTULO
+            // --------------------------------------------------
+
             OutlinedTextField(
                 value = titulo,
                 onValueChange = {
@@ -110,6 +134,10 @@ fun CrearIncidenciaScreen(
                 }
             )
 
+            // --------------------------------------------------
+            // DESCRIPCIÓN
+            // --------------------------------------------------
+
             OutlinedTextField(
                 value = descripcion,
                 onValueChange = {
@@ -125,6 +153,10 @@ fun CrearIncidenciaScreen(
                     capitalization = KeyboardCapitalization.Sentences
                 )
             )
+
+            // --------------------------------------------------
+            // PRIORIDAD
+            // --------------------------------------------------
 
             Text(
                 text = "Prioridad",
@@ -150,6 +182,135 @@ fun CrearIncidenciaScreen(
             }
 
             HorizontalDivider()
+
+            // --------------------------------------------------
+            // TAREA RELACIONADA
+            // --------------------------------------------------
+
+            Text(
+                text = "Tarea relacionada (opcional)",
+                style = MaterialTheme.typography.titleMedium
+            )
+
+            Text(
+                text = "Puedes asociar la incidencia a una de las tareas que tienes asignadas.",
+                style = MaterialTheme.typography.bodyMedium
+            )
+
+            if (cargandoTareas) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(20.dp),
+                        strokeWidth = 2.dp
+                    )
+
+                    Text("Cargando tareas...")
+                }
+            } else {
+
+                ExposedDropdownMenuBox(
+                    expanded = desplegableTareasAbierto,
+                    onExpandedChange = {
+                        if (!guardando && errorTareas == null) {
+                            desplegableTareasAbierto = it
+                        }
+                    }
+                ) {
+
+                    OutlinedTextField(
+                        value = tareaSeleccionada?.let {
+                            "#${it.idTarea} - ${it.titulo}"
+                        } ?: "Ninguna tarea",
+                        onValueChange = {},
+                        readOnly = true,
+                        label = { Text("Seleccionar tarea") },
+                        trailingIcon = {
+                            ExposedDropdownMenuDefaults.TrailingIcon(
+                                expanded = desplegableTareasAbierto
+                            )
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .menuAnchor(
+                                ExposedDropdownMenuAnchorType.PrimaryNotEditable
+                            ),
+                        enabled = !guardando && errorTareas == null,
+                        singleLine = true
+                    )
+
+                    ExposedDropdownMenu(
+                        expanded = desplegableTareasAbierto,
+                        onDismissRequest = {
+                            desplegableTareasAbierto = false
+                        }
+                    ) {
+
+                        DropdownMenuItem(
+                            text = {
+                                Text("Ninguna tarea")
+                            },
+                            onClick = {
+                                idTareaSeleccionada = null
+                                desplegableTareasAbierto = false
+                            }
+                        )
+
+                        tareas.forEach { tarea ->
+                            DropdownMenuItem(
+                                text = {
+                                    Column {
+                                        Text(
+                                            text = "#${tarea.idTarea} - ${tarea.titulo}"
+                                        )
+
+                                        Text(
+                                            text = tarea.estado,
+                                            style = MaterialTheme.typography.bodySmall
+                                        )
+                                    }
+                                },
+                                onClick = {
+                                    idTareaSeleccionada = tarea.idTarea
+                                    desplegableTareasAbierto = false
+                                }
+                            )
+                        }
+                    }
+                }
+
+                if (tareas.isEmpty() && errorTareas == null) {
+                    Text(
+                        text = "No tienes tareas asignadas. Puedes crear la incidencia sin asociarla a ninguna.",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            }
+
+            if (errorTareas != null) {
+                Text(
+                    text = errorTareas ?: "",
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+
+                TextButton(
+                    onClick = {
+                        viewModel.cargarTareas(token)
+                    },
+                    enabled = !guardando && !cargandoTareas
+                ) {
+                    Text("Reintentar cargar tareas")
+                }
+            }
+
+            HorizontalDivider()
+
+            // --------------------------------------------------
+            // FOTOGRAFÍA
+            // --------------------------------------------------
 
             Text(
                 text = "Fotografía (opcional)",
@@ -212,6 +373,10 @@ fun CrearIncidenciaScreen(
 
             HorizontalDivider()
 
+            // --------------------------------------------------
+            // ERRORES
+            // --------------------------------------------------
+
             if (error != null) {
                 Text(
                     text = error ?: "",
@@ -220,18 +385,21 @@ fun CrearIncidenciaScreen(
                 )
             }
 
+            // --------------------------------------------------
+            // GUARDAR INCIDENCIA
+            // --------------------------------------------------
+
             Button(
                 onClick = {
-
                     viewModel.crearIncidencia(
                         token = token,
                         titulo = titulo,
                         descripcion = descripcion,
                         prioridad = prioridad,
+                        idTarea = idTareaSeleccionada,
                         fotografiaUri = fotografiaUri,
                         context = context
                     )
-
                 },
                 modifier = Modifier.fillMaxWidth(),
                 enabled = !guardando && !creadaCorrectamente

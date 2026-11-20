@@ -7,14 +7,16 @@ import androidx.lifecycle.viewModelScope
 import com.taskflow.android.incidencias.data.CrearIncidenciaDto
 import com.taskflow.android.incidencias.data.IncidenciasRepository
 import com.taskflow.android.incidencias.domain.CrearIncidenciaUseCase
+import com.taskflow.android.tareas.data.TareaDto
+import com.taskflow.android.tareas.data.TareasRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import okhttp3.MultipartBody
 import okhttp3.MediaType
+import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import retrofit2.HttpException
 import java.io.IOException
@@ -23,7 +25,8 @@ import javax.inject.Inject
 @HiltViewModel
 class CrearIncidenciaViewModel @Inject constructor(
     private val crearIncidenciaUseCase: CrearIncidenciaUseCase,
-    private val repository: IncidenciasRepository
+    private val repository: IncidenciasRepository,
+    private val tareasRepository: TareasRepository
 ) : ViewModel() {
 
     private val _guardando = MutableStateFlow(false)
@@ -38,11 +41,53 @@ class CrearIncidenciaViewModel @Inject constructor(
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error
 
+    // --------------------------------------------------
+    // TAREAS ASIGNADAS AL EMPLEADO
+    // --------------------------------------------------
+
+    private val _tareas =
+        MutableStateFlow<List<TareaDto>>(emptyList())
+    val tareas: StateFlow<List<TareaDto>> = _tareas
+
+    private val _cargandoTareas = MutableStateFlow(false)
+    val cargandoTareas: StateFlow<Boolean> = _cargandoTareas
+
+    private val _errorTareas = MutableStateFlow<String?>(null)
+    val errorTareas: StateFlow<String?> = _errorTareas
+
+    fun cargarTareas(token: String) {
+        if (_cargandoTareas.value) return
+
+        viewModelScope.launch {
+            _cargandoTareas.value = true
+            _errorTareas.value = null
+
+            try {
+                // La API devuelve únicamente las tareas
+                // asignadas al empleado autenticado.
+                _tareas.value = tareasRepository.getTareas(token)
+
+            } catch (e: Exception) {
+                _tareas.value = emptyList()
+                _errorTareas.value =
+                    "No se pudieron cargar las tareas asignadas."
+
+            } finally {
+                _cargandoTareas.value = false
+            }
+        }
+    }
+
+    // --------------------------------------------------
+    // CREAR INCIDENCIA
+    // --------------------------------------------------
+
     fun crearIncidencia(
         token: String,
         titulo: String,
         descripcion: String,
         prioridad: String,
+        idTarea: Int?,
         fotografiaUri: Uri?,
         context: Context
     ) {
@@ -57,7 +102,8 @@ class CrearIncidenciaViewModel @Inject constructor(
         }
 
         if (tituloLimpio.length > 200) {
-            _error.value = "El título no puede superar los 200 caracteres."
+            _error.value =
+                "El título no puede superar los 200 caracteres."
             return
         }
 
@@ -67,7 +113,19 @@ class CrearIncidenciaViewModel @Inject constructor(
         }
 
         if (prioridad !in listOf("BAJA", "MEDIA", "ALTA")) {
-            _error.value = "La prioridad seleccionada no es válida."
+            _error.value =
+                "La prioridad seleccionada no es válida."
+            return
+        }
+
+        // Validar que la tarea seleccionada está en
+        // la lista recibida para el empleado.
+        // La API vuelve a comprobar este permiso.
+        if (idTarea != null &&
+            _tareas.value.none { it.idTarea == idTarea }
+        ) {
+            _error.value =
+                "La tarea seleccionada no está disponible."
             return
         }
 
@@ -80,7 +138,8 @@ class CrearIncidenciaViewModel @Inject constructor(
                 val dto = CrearIncidenciaDto(
                     titulo = tituloLimpio,
                     descripcion = descripcionLimpia,
-                    prioridad = prioridad
+                    prioridad = prioridad,
+                    idTarea = idTarea
                 )
 
                 val incidenciaCreada = crearIncidenciaUseCase(
@@ -124,7 +183,9 @@ class CrearIncidenciaViewModel @Inject constructor(
                                             total,
                                             buffer.size - total
                                         )
+
                                         if (leidos == -1) break
+
                                         total += leidos
                                     }
 
@@ -171,7 +232,7 @@ class CrearIncidenciaViewModel @Inject constructor(
                                     "pero no se pudo adjuntar la fotografía. " +
                                     "Podrás añadirla posteriormente desde su detalle."
 
-                        // No permitir crear otra incidencia duplicada.
+                        // Mantener el comportamiento existente.
                         _creadaCorrectamente.value = false
                         return@launch
                     }
@@ -181,7 +242,8 @@ class CrearIncidenciaViewModel @Inject constructor(
 
             } catch (e: HttpException) {
                 _error.value =
-                    "Error del servidor (${e.code()}). No se pudo crear la incidencia."
+                    "Error del servidor (${e.code()}). " +
+                            "No se pudo crear la incidencia."
 
             } catch (e: IOException) {
                 _error.value =

@@ -83,6 +83,8 @@ builder.Services
         };
     });
 
+builder.WebHost.UseUrls("http://0.0.0.0:5126");
+
 var app = builder.Build();
 
 // Configurar OpenAPI en desarrollo

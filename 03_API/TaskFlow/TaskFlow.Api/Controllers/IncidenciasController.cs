@@ -139,8 +139,8 @@ public class IncidenciasController : ControllerBase
 
         var rol = User.FindFirstValue(ClaimTypes.Role);
 
-        if (rol == "EMPLEADO" &&
-            (dto.IdResponsable.HasValue || dto.IdTarea.HasValue))
+        // Los empleados no pueden asignar responsables.
+        if (rol == "EMPLEADO" && dto.IdResponsable.HasValue)
         {
             return Forbid();
         }
@@ -156,14 +156,24 @@ public class IncidenciasController : ControllerBase
                 return BadRequest("El usuario responsable no existe o está inactivo.");
         }
 
-        // Comprobar la tarea relacionada, si se ha indicado
+        // Comprobar que la tarea existe y que el empleado
+        // tiene permiso para asociarla a la incidencia.
         if (dto.IdTarea.HasValue)
         {
-            bool tareaExiste = await _context.Tareas
-                .AnyAsync(t => t.IdTarea == dto.IdTarea.Value);
+            var tarea = await _context.Tareas
+                .AsNoTracking()
+                .FirstOrDefaultAsync(t => t.IdTarea == dto.IdTarea.Value);
 
-            if (!tareaExiste)
+            if (tarea == null)
+            {
                 return BadRequest("La tarea relacionada no existe.");
+            }
+
+            // Un empleado solo puede asociar sus propias tareas.
+            if (rol == "EMPLEADO" && tarea.IdAsignado != idUsuario)
+            {
+                return Forbid();
+            }
         }
 
         // Crear la incidencia
