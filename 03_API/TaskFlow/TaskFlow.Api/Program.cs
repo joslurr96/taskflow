@@ -83,7 +83,10 @@ builder.Services
         };
     });
 
-builder.WebHost.UseUrls("http://0.0.0.0:5126");
+builder.WebHost.UseUrls(
+    "http://0.0.0.0:5126",
+    "https://localhost:7023"
+);
 
 var app = builder.Build();
 

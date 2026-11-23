@@ -34,7 +34,7 @@ namespace TaskFlow.Desktop.UserControls
             // Dirección de nuestra API REST.
             _httpClient = new HttpClient
             {
-                BaseAddress = new Uri("https://localhost:7023/")
+                BaseAddress = new Uri(ApiConfig.BaseUrl)
             };
 
             // Añadir el token JWT del usuario que ha iniciado sesión.
@@ -77,9 +77,13 @@ namespace TaskFlow.Desktop.UserControls
                 var usuarios = await _httpClient
                     .GetFromJsonAsync<List<UsuarioDto>>("api/usuarios") ?? new();
 
-                // Nos quedamos con los usuarios que tienen rol EMPLEADO.
-                // Los ordenamos alfabéticamente por nombre y apellidos.
-                _empleados = usuarios
+				// Obtener las incidencias para relacionarlas con las tareas.
+				var incidencias = await _httpClient
+					.GetFromJsonAsync<List<IncidenciaDto>>("api/incidencias") ?? new();
+
+				// Nos quedamos con los usuarios que tienen rol EMPLEADO.
+				// Los ordenamos alfabéticamente por nombre y apellidos.
+				_empleados = usuarios
                     .Where(u => u.Rol == "EMPLEADO")
                     .OrderBy(u => u.Nombre)
                     .ThenBy(u => u.Apellidos)
@@ -96,7 +100,11 @@ namespace TaskFlow.Desktop.UserControls
                         tarea.EmpleadoAsignado =
                             $"{empleado.Nombre} {empleado.Apellidos}";
                     }
-                }
+
+					// Contar las incidencias vinculadas a esta tarea.
+					tarea.NumeroIncidencias = incidencias.Count(
+						i => i.IdTarea == tarea.IdTarea);
+				}
 
                 // Actualizar las tarjetas de estadísticas.
                 lblTotalTareas.Text = _tareas.Count.ToString();
@@ -352,9 +360,13 @@ namespace TaskFlow.Desktop.UserControls
             dgvTareas.Columns[nameof(TareaDto.FechaFinalizacion)]!
                 .HeaderText = "Finalización";
 
+			// Mostrar el número de incidencias asociadas.
+			dgvTareas.Columns[nameof(TareaDto.NumeroIncidencias)]!
+				.HeaderText = "Incidencias";
 
-            // Mostrar todas las fechas en formato día/mes/año.
-            foreach (string columna in new[]
+
+			// Mostrar todas las fechas en formato día/mes/año.
+			foreach (string columna in new[]
             {
                 nameof(TareaDto.FechaCreacion),
                 nameof(TareaDto.FechaInicioPrevista),
@@ -428,10 +440,11 @@ namespace TaskFlow.Desktop.UserControls
 
         private async void btnEditar_Click(object sender, EventArgs e)
         {
-            
-            // Comprobar que hay una tarea seleccionada
-            if (dgvTareas.CurrentRow?.DataBoundItem is not TareaDto tarea)
-            {
+
+			// Comprobar que hay una tarea seleccionada
+			if (dgvTareas.SelectedRows.Count == 0 ||
+	        dgvTareas.SelectedRows[0].DataBoundItem is not TareaDto tarea)
+			{
                 MessageBox.Show(
                     "Selecciona una tarea para editar.",
                     "TaskFlow",
@@ -453,9 +466,10 @@ namespace TaskFlow.Desktop.UserControls
 
         private async void btnEliminar_Click(object sender, EventArgs e)
         {
-            // Comprobar que hay una tarea seleccionada
-            if (dgvTareas.CurrentRow?.DataBoundItem is not TareaDto tarea)
-            {
+			// Comprobar que hay una tarea seleccionada
+			if (dgvTareas.SelectedRows.Count == 0 ||
+	        dgvTareas.SelectedRows[0].DataBoundItem is not TareaDto tarea)
+			{
                 MessageBox.Show(
                     "Selecciona una tarea para eliminar.",
                     "TaskFlow",

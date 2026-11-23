@@ -268,6 +268,7 @@ public class IncidenciasController : ControllerBase
     }
 
 
+
     [HttpPatch("{id}/resolver")]
     public async Task<IActionResult> ResolverIncidencia(
         int id, [FromBody] ResolverIncidenciaDto dto)
@@ -283,22 +284,38 @@ public class IncidenciasController : ControllerBase
         if (incidencia == null)
             return NotFound("La incidencia no existe.");
 
-        // Solo el administrador o el empleado responsable
-        // pueden resolver la incidencia.
-        if (rol != "ADMINISTRADOR" &&
-            incidencia.IdResponsable != idUsuario)
+        // Permisos para resolver incidencias:
+        // 1. El administrador puede resolver cualquier incidencia.
+        // 2. El empleado responsable puede resolver las asignadas a él.
+        // 3. El empleado creador puede resolver las suyas
+        //    siempre que no tengan otro responsable asignado.
+
+        bool esAdministrador = rol == "ADMINISTRADOR";
+
+        bool esResponsable = incidencia.IdResponsable == idUsuario;
+
+        bool esCreadorSinResponsable =
+            incidencia.IdCreador == idUsuario &&
+            incidencia.IdResponsable == null;
+
+        if (!esAdministrador &&
+            !esResponsable &&
+            !esCreadorSinResponsable)
         {
             return NotFound();
         }
 
+        // Comprobar que se ha indicado una resolución.
         if (string.IsNullOrWhiteSpace(dto.DescripcionResolucion))
         {
             return BadRequest(
                 "Debes indicar cómo se ha resuelto la incidencia.");
         }
 
+        // Actualizar la incidencia.
         incidencia.Estado = "RESUELTA";
-        incidencia.DescripcionResolucion = dto.DescripcionResolucion;
+        incidencia.DescripcionResolucion =
+            dto.DescripcionResolucion.Trim();
         incidencia.FechaResolucion = DateTime.Now;
 
         await _context.SaveChangesAsync();
@@ -309,6 +326,59 @@ public class IncidenciasController : ControllerBase
             incidencia.Estado,
             incidencia.DescripcionResolucion,
             incidencia.FechaResolucion
+        });
+    }
+
+
+    // ASOCIAR, CAMBIAR O QUITAR LA TAREA RELACIONADA
+    [HttpPatch("{id}/tarea")]
+    public async Task<IActionResult> ActualizarTareaRelacionada(
+        int id, [FromBody] ActualizarTareaIncidenciaDto dto)
+    {
+        var rol = User.FindFirstValue(ClaimTypes.Role);
+        var idUsuarioTexto = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (!int.TryParse(idUsuarioTexto, out int idUsuario))
+            return Unauthorized();
+
+        var incidencia = await _context.Incidencia.FindAsync(id);
+
+        if (incidencia == null)
+            return NotFound("La incidencia no existe.");
+
+        bool esAdministrador = rol == "ADMINISTRADOR";
+        bool esResponsable = incidencia.IdResponsable == idUsuario;
+        bool esCreadorSinResponsable =
+            incidencia.IdCreador == idUsuario &&
+            incidencia.IdResponsable == null;
+
+        if (!esAdministrador && !esResponsable && !esCreadorSinResponsable)
+            return NotFound();
+
+        if (incidencia.Estado == "RESUELTA")
+            return Conflict("No se puede cambiar la tarea de una incidencia resuelta.");
+
+        if (dto.IdTarea.HasValue)
+        {
+            var tarea = await _context.Tareas
+                .AsNoTracking()
+                .FirstOrDefaultAsync(t => t.IdTarea == dto.IdTarea.Value);
+
+            if (tarea == null)
+                return BadRequest("La tarea relacionada no existe.");
+
+            if (!esAdministrador && tarea.IdAsignado != idUsuario)
+                return Forbid();
+        }
+
+        // null elimina la asociación sin borrar la incidencia.
+        incidencia.IdTarea = dto.IdTarea;
+        await _context.SaveChangesAsync();
+
+        return Ok(new
+        {
+            incidencia.IdIncidencia,
+            incidencia.IdTarea
         });
     }
 
@@ -546,4 +616,10 @@ public class IncidenciasController : ControllerBase
 
 
 
+}
+// DTO específico para actualizar únicamente la tarea relacionada.
+// Se mantiene aquí para no necesitar otro archivo en la API.
+public class ActualizarTareaIncidenciaDto
+{
+    public int? IdTarea { get; set; }
 }

@@ -42,6 +42,14 @@ interface IncidenciasApiService {
         @Body dto: ResolverIncidenciaDto
     ): Response<ResponseBody>
 
+    // NUEVO: Asociar, cambiar o quitar la tarea relacionada
+    @PATCH("api/incidencias/{id}/tarea")
+    suspend fun actualizarTareaRelacionada(
+        @Path("id") id: Int,
+        @Header("Authorization") token: String,
+        @Body dto: ActualizarTareaIncidenciaDto
+    ): Response<ResponseBody>
+
     // Subir o sustituir la fotografía de una incidencia
     @Multipart
     @POST("api/incidencias/{id}/fotografia")

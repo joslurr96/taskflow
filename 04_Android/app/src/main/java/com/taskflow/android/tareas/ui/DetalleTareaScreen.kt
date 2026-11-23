@@ -214,7 +214,22 @@ fun DetalleTareaScreen(
                                         onValueChange = {},
                                         readOnly = true,
                                         enabled = !guardando,
-                                        label = { Text("Nuevo estado") },
+                                        label = { Text("Nuevo estado", color = AzulCorporativoTarea) },
+                                        textStyle = MaterialTheme.typography.bodyLarge.copy(
+                                            color = AzulMarinoTarea,
+                                            fontWeight = FontWeight.Medium
+                                        ),
+                                        colors = OutlinedTextFieldDefaults.colors(
+                                            focusedTextColor = AzulMarinoTarea,
+                                            unfocusedTextColor = AzulMarinoTarea,
+                                            disabledTextColor = GrisTarea,
+                                            focusedBorderColor = AzulCorporativoTarea,
+                                            unfocusedBorderColor = GrisTarea,
+                                            focusedLabelColor = AzulCorporativoTarea,
+                                            unfocusedLabelColor = AzulCorporativoTarea,
+                                            focusedTrailingIconColor = AzulCorporativoTarea,
+                                            unfocusedTrailingIconColor = AzulCorporativoTarea
+                                        ),
                                         trailingIcon = {
                                             ExposedDropdownMenuDefaults.TrailingIcon(
                                                 expanded = menuExpandido
@@ -232,11 +247,21 @@ fun DetalleTareaScreen(
                                         expanded = menuExpandido,
                                         onDismissRequest = {
                                             menuExpandido = false
-                                        }
+                                        },
+                                        containerColor = Color.White
                                     ) {
                                         estados.forEach { estado ->
                                             DropdownMenuItem(
-                                                text = { Text(estado) },
+                                                text = {
+                                                    Text(
+                                                        text = estado,
+                                                        color = AzulMarinoTarea,
+                                                        fontWeight = FontWeight.Medium
+                                                    )
+                                                },
+                                                colors = MenuDefaults.itemColors(
+                                                    textColor = AzulMarinoTarea
+                                                ),
                                                 onClick = {
                                                     estadoSeleccionado = estado
                                                     menuExpandido = false

@@ -16,7 +16,7 @@ namespace TaskFlow.Desktop.UserControls
             // Configurar la conexión con nuestra API REST.
             _httpClient = new HttpClient
             {
-                BaseAddress = new Uri("https://localhost:7023/")
+                BaseAddress = new Uri(ApiConfig.BaseUrl)
             };
 
             // Añadir el token JWT del usuario autenticado.

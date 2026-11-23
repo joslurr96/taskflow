@@ -141,6 +141,10 @@ fun LoginScreen(
             enabled = !cargando,
             shape = formaCampos,
             colors = OutlinedTextFieldDefaults.colors(
+                focusedTextColor = AzulMarino,
+                unfocusedTextColor = AzulMarino,
+                disabledTextColor = GrisTexto,
+                cursorColor = AzulCorporativo,
                 focusedBorderColor = AzulCorporativo,
                 focusedLabelColor = AzulCorporativo,
                 unfocusedBorderColor = Color(0xFFCBD5E1),
@@ -192,6 +196,10 @@ fun LoginScreen(
             enabled = !cargando,
             shape = formaCampos,
             colors = OutlinedTextFieldDefaults.colors(
+                focusedTextColor = AzulMarino,
+                unfocusedTextColor = AzulMarino,
+                disabledTextColor = GrisTexto,
+                cursorColor = AzulCorporativo,
                 focusedBorderColor = AzulCorporativo,
                 focusedLabelColor = AzulCorporativo,
                 unfocusedBorderColor = Color(0xFFCBD5E1),

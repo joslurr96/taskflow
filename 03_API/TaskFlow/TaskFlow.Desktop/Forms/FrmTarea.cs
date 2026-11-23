@@ -25,7 +25,7 @@ namespace TaskFlow.Desktop.Forms
             // Configurar conexión con nuestra API
             _httpClient = new HttpClient
             {
-                BaseAddress = new Uri("https://localhost:7023/")
+                BaseAddress = new Uri(ApiConfig.BaseUrl)
             };
 
             // Añadir el token JWT del administrador

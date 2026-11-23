@@ -28,6 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
+            components = new System.ComponentModel.Container();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FrmPrincipal));
             pnlMenu = new Panel();
             btnIncidencias = new Button();
@@ -40,6 +41,7 @@
             pnlVista = new Panel();
             lblBienvenida = new Label();
             lblTitulo = new Label();
+            notifyIcon1 = new NotifyIcon(components);
             pnlMenu.SuspendLayout();
             pnlContenido.SuspendLayout();
             SuspendLayout();
@@ -203,6 +205,11 @@
             lblTitulo.TabIndex = 0;
             lblTitulo.Text = "Panel principal";
             // 
+            // notifyIcon1
+            // 
+            notifyIcon1.Text = "notifyIcon1";
+            notifyIcon1.Visible = true;
+            // 
             // FrmPrincipal
             // 
             AutoScaleDimensions = new SizeF(11F, 28F);
@@ -212,6 +219,7 @@
             Controls.Add(pnlContenido);
             Controls.Add(pnlMenu);
             Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            Icon = (Icon)resources.GetObject("$this.Icon");
             MinimumSize = new Size(1208, 777);
             Name = "FrmPrincipal";
             StartPosition = FormStartPosition.CenterScreen;
@@ -237,5 +245,6 @@
         private Label lblTitulo;
         private Label lblBienvenida;
         private Panel pnlVista;
+        private NotifyIcon notifyIcon1;
     }
 }

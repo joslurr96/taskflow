@@ -2,6 +2,7 @@ package com.taskflow.android.incidencias.data
 
 import okhttp3.MultipartBody
 import okhttp3.ResponseBody
+import retrofit2.HttpException
 import javax.inject.Inject
 
 class IncidenciasRepository @Inject constructor(
@@ -95,12 +96,12 @@ class IncidenciasRepository @Inject constructor(
         }
     }
 
-
     suspend fun resolverIncidencia(
         id: Int,
         token: String,
         descripcionResolucion: String
     ) {
+
         val respuesta = apiService.resolverIncidencia(
             id = id,
             token = "Bearer $token",
@@ -110,8 +111,27 @@ class IncidenciasRepository @Inject constructor(
         )
 
         if (!respuesta.isSuccessful) {
-            throw retrofit2.HttpException(respuesta)
+            throw HttpException(respuesta)
         }
     }
 
+    // NUEVO: Asociar, cambiar o quitar la tarea relacionada
+    suspend fun actualizarTareaRelacionada(
+        id: Int,
+        token: String,
+        idTarea: Int?
+    ) {
+
+        val respuesta = apiService.actualizarTareaRelacionada(
+            id = id,
+            token = "Bearer $token",
+            dto = ActualizarTareaIncidenciaDto(
+                idTarea = idTarea
+            )
+        )
+
+        if (!respuesta.isSuccessful) {
+            throw HttpException(respuesta)
+        }
+    }
 }

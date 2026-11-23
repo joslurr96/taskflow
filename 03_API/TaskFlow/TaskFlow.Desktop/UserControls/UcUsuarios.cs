@@ -25,7 +25,7 @@ namespace TaskFlow.Desktop
 
             _httpClient = new HttpClient
             {
-                BaseAddress = new Uri("https://localhost:7023/")
+                BaseAddress = new Uri(ApiConfig.BaseUrl)
             };
 
             if (SesionUsuario.UsuarioActual != null)

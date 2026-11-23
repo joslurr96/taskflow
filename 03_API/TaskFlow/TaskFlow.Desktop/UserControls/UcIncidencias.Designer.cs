@@ -46,15 +46,17 @@
             btnEliminar = new Button();
             btnEditar = new Button();
             pnlFiltros = new Panel();
+            lblFiltros = new Label();
+            txtBuscar = new TextBox();
             tlpFiltros = new TableLayoutPanel();
             lblBuscarEstado = new Label();
             lblBuscarPrioridad = new Label();
             lblBuscarResponsable = new Label();
+            lblBuscarTarea = new Label();
             cboEstado = new ComboBox();
-            cboPrioridad = new ComboBox();
+            comboBox1 = new ComboBox();
             cboResponsable = new ComboBox();
-            lblFiltros = new Label();
-            txtBuscar = new TextBox();
+            cboTarea = new ComboBox();
             pnlListado.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvIncidencias).BeginInit();
             panel1.SuspendLayout();
@@ -269,113 +271,12 @@
             // pnlFiltros
             // 
             pnlFiltros.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            pnlFiltros.Controls.Add(tlpFiltros);
             pnlFiltros.Controls.Add(lblFiltros);
             pnlFiltros.Controls.Add(txtBuscar);
             pnlFiltros.Location = new Point(65, 294);
             pnlFiltros.Name = "pnlFiltros";
             pnlFiltros.Size = new Size(762, 252);
             pnlFiltros.TabIndex = 39;
-            // 
-            // tlpFiltros
-            // 
-            tlpFiltros.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            tlpFiltros.ColumnCount = 3;
-            tlpFiltros.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
-            tlpFiltros.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
-            tlpFiltros.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
-            tlpFiltros.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
-            tlpFiltros.Controls.Add(lblBuscarEstado, 0, 0);
-            tlpFiltros.Controls.Add(lblBuscarPrioridad, 1, 0);
-            tlpFiltros.Controls.Add(lblBuscarResponsable, 2, 0);
-            tlpFiltros.Controls.Add(cboEstado, 0, 1);
-            tlpFiltros.Controls.Add(cboPrioridad, 1, 1);
-            tlpFiltros.Controls.Add(cboResponsable, 2, 1);
-            tlpFiltros.Location = new Point(6, 98);
-            tlpFiltros.Name = "tlpFiltros";
-            tlpFiltros.RowCount = 2;
-            tlpFiltros.RowStyles.Add(new RowStyle(SizeType.Percent, 41.66666F));
-            tlpFiltros.RowStyles.Add(new RowStyle(SizeType.Percent, 58.3333359F));
-            tlpFiltros.RowStyles.Add(new RowStyle(SizeType.Absolute, 20F));
-            tlpFiltros.Size = new Size(752, 151);
-            tlpFiltros.TabIndex = 30;
-            // 
-            // lblBuscarEstado
-            // 
-            lblBuscarEstado.AutoSize = true;
-            lblBuscarEstado.Dock = DockStyle.Fill;
-            lblBuscarEstado.Font = new Font("Segoe UI", 11F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            lblBuscarEstado.ForeColor = Color.FromArgb(110, 120, 135);
-            lblBuscarEstado.Location = new Point(3, 0);
-            lblBuscarEstado.Name = "lblBuscarEstado";
-            lblBuscarEstado.Size = new Size(244, 62);
-            lblBuscarEstado.TabIndex = 22;
-            lblBuscarEstado.Text = "Estado";
-            lblBuscarEstado.TextAlign = ContentAlignment.BottomLeft;
-            lblBuscarEstado.Click += lblBuscarEmpleado_Click;
-            // 
-            // lblBuscarPrioridad
-            // 
-            lblBuscarPrioridad.AutoSize = true;
-            lblBuscarPrioridad.Dock = DockStyle.Fill;
-            lblBuscarPrioridad.Font = new Font("Segoe UI", 11F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            lblBuscarPrioridad.ForeColor = Color.FromArgb(110, 120, 135);
-            lblBuscarPrioridad.Location = new Point(253, 0);
-            lblBuscarPrioridad.Name = "lblBuscarPrioridad";
-            lblBuscarPrioridad.Size = new Size(244, 62);
-            lblBuscarPrioridad.TabIndex = 24;
-            lblBuscarPrioridad.Text = "Prioridad";
-            lblBuscarPrioridad.TextAlign = ContentAlignment.BottomLeft;
-            // 
-            // lblBuscarResponsable
-            // 
-            lblBuscarResponsable.AccessibleRole = AccessibleRole.None;
-            lblBuscarResponsable.AutoSize = true;
-            lblBuscarResponsable.Dock = DockStyle.Fill;
-            lblBuscarResponsable.Font = new Font("Segoe UI", 11F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            lblBuscarResponsable.ForeColor = Color.FromArgb(110, 120, 135);
-            lblBuscarResponsable.Location = new Point(503, 0);
-            lblBuscarResponsable.Name = "lblBuscarResponsable";
-            lblBuscarResponsable.Size = new Size(246, 62);
-            lblBuscarResponsable.TabIndex = 26;
-            lblBuscarResponsable.Text = "Responsable";
-            lblBuscarResponsable.TextAlign = ContentAlignment.BottomLeft;
-            // 
-            // cboEstado
-            // 
-            cboEstado.Dock = DockStyle.Fill;
-            cboEstado.DropDownStyle = ComboBoxStyle.DropDownList;
-            cboEstado.FormattingEnabled = true;
-            cboEstado.Items.AddRange(new object[] { "Todos los empleados.." });
-            cboEstado.Location = new Point(3, 65);
-            cboEstado.Name = "cboEstado";
-            cboEstado.Size = new Size(244, 33);
-            cboEstado.TabIndex = 21;
-            cboEstado.SelectedIndexChanged += Filtros_Changed;
-            // 
-            // cboPrioridad
-            // 
-            cboPrioridad.Dock = DockStyle.Fill;
-            cboPrioridad.DropDownStyle = ComboBoxStyle.DropDownList;
-            cboPrioridad.FormattingEnabled = true;
-            cboPrioridad.Items.AddRange(new object[] { "Todos los empleados.." });
-            cboPrioridad.Location = new Point(253, 65);
-            cboPrioridad.Name = "cboPrioridad";
-            cboPrioridad.Size = new Size(244, 33);
-            cboPrioridad.TabIndex = 23;
-            cboPrioridad.SelectedIndexChanged += Filtros_Changed;
-            // 
-            // cboResponsable
-            // 
-            cboResponsable.Dock = DockStyle.Fill;
-            cboResponsable.DropDownStyle = ComboBoxStyle.DropDownList;
-            cboResponsable.FormattingEnabled = true;
-            cboResponsable.Items.AddRange(new object[] { "Todos los empleados.." });
-            cboResponsable.Location = new Point(503, 65);
-            cboResponsable.Name = "cboResponsable";
-            cboResponsable.Size = new Size(246, 33);
-            cboResponsable.TabIndex = 25;
-            cboResponsable.SelectedIndexChanged += Filtros_Changed;
             // 
             // lblFiltros
             // 
@@ -400,10 +301,131 @@
             txtBuscar.Size = new Size(1319, 45);
             txtBuscar.TabIndex = 10;
             // 
+            // tlpFiltros
+            // 
+            tlpFiltros.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            tlpFiltros.ColumnCount = 4;
+            tlpFiltros.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
+            tlpFiltros.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
+            tlpFiltros.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
+            tlpFiltros.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
+            tlpFiltros.Controls.Add(lblBuscarEstado, 0, 0);
+            tlpFiltros.Controls.Add(lblBuscarPrioridad, 1, 0);
+            tlpFiltros.Controls.Add(lblBuscarResponsable, 2, 0);
+            tlpFiltros.Controls.Add(lblBuscarTarea, 3, 0);
+            tlpFiltros.Controls.Add(cboEstado, 0, 1);
+            tlpFiltros.Controls.Add(comboBox1, 1, 1);
+            tlpFiltros.Controls.Add(cboResponsable, 2, 1);
+            tlpFiltros.Controls.Add(cboTarea, 3, 1);
+            tlpFiltros.Location = new Point(71, 392);
+            tlpFiltros.Name = "tlpFiltros";
+            tlpFiltros.RowCount = 2;
+            tlpFiltros.RowStyles.Add(new RowStyle(SizeType.Percent, 41.66666F));
+            tlpFiltros.RowStyles.Add(new RowStyle(SizeType.Percent, 58.3333359F));
+            tlpFiltros.Size = new Size(752, 151);
+            tlpFiltros.TabIndex = 31;
+            // 
+            // lblBuscarEstado
+            // 
+            lblBuscarEstado.AutoSize = true;
+            lblBuscarEstado.Dock = DockStyle.Fill;
+            lblBuscarEstado.Font = new Font("Segoe UI", 11F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            lblBuscarEstado.ForeColor = Color.FromArgb(110, 120, 135);
+            lblBuscarEstado.Location = new Point(3, 0);
+            lblBuscarEstado.Name = "lblBuscarEstado";
+            lblBuscarEstado.Size = new Size(182, 62);
+            lblBuscarEstado.TabIndex = 22;
+            lblBuscarEstado.Text = "Estado";
+            lblBuscarEstado.TextAlign = ContentAlignment.BottomLeft;
+            // 
+            // lblBuscarPrioridad
+            // 
+            lblBuscarPrioridad.AutoSize = true;
+            lblBuscarPrioridad.Dock = DockStyle.Fill;
+            lblBuscarPrioridad.Font = new Font("Segoe UI", 11F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            lblBuscarPrioridad.ForeColor = Color.FromArgb(110, 120, 135);
+            lblBuscarPrioridad.Location = new Point(191, 0);
+            lblBuscarPrioridad.Name = "lblBuscarPrioridad";
+            lblBuscarPrioridad.Size = new Size(182, 62);
+            lblBuscarPrioridad.TabIndex = 24;
+            lblBuscarPrioridad.Text = "Prioridad";
+            lblBuscarPrioridad.TextAlign = ContentAlignment.BottomLeft;
+            // 
+            // lblBuscarResponsable
+            // 
+            lblBuscarResponsable.AutoSize = true;
+            lblBuscarResponsable.Dock = DockStyle.Fill;
+            lblBuscarResponsable.Font = new Font("Segoe UI", 11F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            lblBuscarResponsable.ForeColor = Color.FromArgb(110, 120, 135);
+            lblBuscarResponsable.Location = new Point(379, 0);
+            lblBuscarResponsable.Name = "lblBuscarResponsable";
+            lblBuscarResponsable.Size = new Size(182, 62);
+            lblBuscarResponsable.TabIndex = 26;
+            lblBuscarResponsable.Text = "Responsable";
+            lblBuscarResponsable.TextAlign = ContentAlignment.BottomLeft;
+            // 
+            // lblBuscarTarea
+            // 
+            lblBuscarTarea.AutoSize = true;
+            lblBuscarTarea.Dock = DockStyle.Fill;
+            lblBuscarTarea.Font = new Font("Segoe UI", 11F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            lblBuscarTarea.ForeColor = Color.FromArgb(110, 120, 135);
+            lblBuscarTarea.Location = new Point(567, 0);
+            lblBuscarTarea.Name = "lblBuscarTarea";
+            lblBuscarTarea.Size = new Size(182, 62);
+            lblBuscarTarea.TabIndex = 28;
+            lblBuscarTarea.Text = "Tarea";
+            lblBuscarTarea.TextAlign = ContentAlignment.BottomLeft;
+            // 
+            // cboEstado
+            // 
+            cboEstado.Dock = DockStyle.Fill;
+            cboEstado.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboEstado.FormattingEnabled = true;
+            cboEstado.Items.AddRange(new object[] { "Todos los empleados.." });
+            cboEstado.Location = new Point(3, 65);
+            cboEstado.Name = "cboEstado";
+            cboEstado.Size = new Size(182, 33);
+            cboEstado.TabIndex = 21;
+            // 
+            // comboBox1
+            // 
+            comboBox1.Dock = DockStyle.Fill;
+            comboBox1.DropDownStyle = ComboBoxStyle.DropDownList;
+            comboBox1.FormattingEnabled = true;
+            comboBox1.Items.AddRange(new object[] { "Todos los empleados.." });
+            comboBox1.Location = new Point(191, 65);
+            comboBox1.Name = "comboBox1";
+            comboBox1.Size = new Size(182, 33);
+            comboBox1.TabIndex = 23;
+            // 
+            // cboResponsable
+            // 
+            cboResponsable.Dock = DockStyle.Fill;
+            cboResponsable.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboResponsable.FormattingEnabled = true;
+            cboResponsable.Items.AddRange(new object[] { "Todos los empleados.." });
+            cboResponsable.Location = new Point(379, 65);
+            cboResponsable.Name = "cboResponsable";
+            cboResponsable.Size = new Size(182, 33);
+            cboResponsable.TabIndex = 25;
+            // 
+            // cboTarea
+            // 
+            cboTarea.Dock = DockStyle.Fill;
+            cboTarea.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboTarea.FormattingEnabled = true;
+            cboTarea.Items.AddRange(new object[] { "Todos los empleados.." });
+            cboTarea.Location = new Point(567, 65);
+            cboTarea.Name = "cboTarea";
+            cboTarea.Size = new Size(182, 33);
+            cboTarea.TabIndex = 27;
+            // 
             // UcIncidencias
             // 
             AutoScaleDimensions = new SizeF(10F, 25F);
             AutoScaleMode = AutoScaleMode.Font;
+            Controls.Add(tlpFiltros);
             Controls.Add(pnlFiltros);
             Controls.Add(pnlListado);
             Controls.Add(panel1);
@@ -448,14 +470,27 @@
         private Button btnEliminar;
         private Button btnEditar;
         private Panel pnlFiltros;
+        private TableLayoutPanel tlpFiltros1;
+        private Label lblBuscarEstado1;
+        private Label lblBuscarPrioridad1;
+        private Label lblBuscarResponsable1;
+        private ComboBox cboEstado1;
+        private ComboBox cboPrioridad1;
+        private ComboBox cboResponsable1;
+        private Label lblFiltros;
+        private TextBox txtBuscar;
         private TableLayoutPanel tlpFiltros;
         private Label lblBuscarEstado;
         private Label lblBuscarPrioridad;
-        private Label lblBuscarResponsable;
+        private Label label2;
+        private Label lblBuscarArea;
         private ComboBox cboEstado;
-        private ComboBox cboPrioridad;
-        private ComboBox cboResponsable;
-        private Label lblFiltros;
-        private TextBox txtBuscar;
-    }
+        private ComboBox comboBox1;
+        private ComboBox comboBox2;
+        private ComboBox cboTarea;
+		private System.Windows.Forms.Label lblBuscarResponsable;
+		private System.Windows.Forms.Label lblBuscarTarea;
+		private System.Windows.Forms.ComboBox cboResponsable;
+		
+	}
 }

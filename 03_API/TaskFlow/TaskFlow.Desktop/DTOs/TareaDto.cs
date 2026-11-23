@@ -30,5 +30,9 @@ namespace TaskFlow.Desktop.DTOs
 
         public DateTime? FechaFinalizacion { get; set; }
         public string EmpleadoAsignado { get; set; } = "Sin asignar";
+
+        // Número de incidencias asociadas a esta tarea.
+        public int NumeroIncidencias { get; set; }
+
     }
 }

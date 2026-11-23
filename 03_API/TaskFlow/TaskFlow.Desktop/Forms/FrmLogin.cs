@@ -8,7 +8,7 @@ namespace TaskFlow.Desktop
     {
         private readonly HttpClient _httpClient = new HttpClient
         {
-            BaseAddress = new Uri("https://localhost:7023/")
+            BaseAddress = new Uri(ApiConfig.BaseUrl)
         };
 
         public FrmLogin()

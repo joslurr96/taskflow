@@ -46,6 +46,19 @@ fun DetalleIncidenciaScreen(
     val fotografia by viewModel.fotografia.collectAsState()
     val guardandoFotografia by viewModel.guardandoFotografia.collectAsState()
     val resolviendo by viewModel.resolviendo.collectAsState()
+    val tareasDisponibles by viewModel.tareasDisponibles.collectAsState()
+    val guardandoTarea by viewModel.guardandoTarea.collectAsState()
+
+    var tareaSeleccionada by remember(idIncidencia) { mutableStateOf<Int?>(null) }
+    var selectorTareaExpandido by remember { mutableStateOf(false) }
+    var seleccionTareaModificada by remember(idIncidencia) { mutableStateOf(false) }
+
+    LaunchedEffect(incidencia?.idTarea) {
+        if (!seleccionTareaModificada || incidencia?.idTarea == tareaSeleccionada) {
+            tareaSeleccionada = incidencia?.idTarea
+            seleccionTareaModificada = false
+        }
+    }
 
     val context = LocalContext.current
 
@@ -72,6 +85,7 @@ fun DetalleIncidenciaScreen(
 
     LaunchedEffect(idIncidencia, token) {
         viewModel.cargarIncidencia(idIncidencia, token)
+        viewModel.cargarTareasDisponibles(token)
     }
 
     LaunchedEffect(guardandoFotografia, error, subidaIniciada) {
@@ -118,7 +132,7 @@ fun DetalleIncidenciaScreen(
                 navigationIcon = {
                     TextButton(
                         onClick = onVolver,
-                        enabled = !guardandoFotografia && !resolviendo
+                        enabled = !guardandoFotografia && !resolviendo && !guardandoTarea
                     ) {
                         Text("Volver", color = AzulCorporativoInc)
                     }
@@ -286,12 +300,134 @@ fun DetalleIncidenciaScreen(
                                     )
                                 )
 
+                                val tareaActual = tareasDisponibles.firstOrNull {
+                                    it.idTarea == incidenciaActual.idTarea
+                                }
                                 DatoIncidencia(
                                     "Tarea relacionada",
-                                    incidenciaActual.idTarea?.let {
-                                        "Tarea #$it"
-                                    } ?: "Sin tarea relacionada"
+                                    if (incidenciaActual.idTarea == null) {
+                                        "Sin tarea relacionada"
+                                    } else {
+                                        tareaActual?.titulo ?: "Tarea #${incidenciaActual.idTarea}"
+                                    }
                                 )
+
+                                if (incidenciaActual.estado != "RESUELTA") {
+                                    HorizontalDivider(color = Color(0xFFE2E8F0))
+
+                                    Text(
+                                        text = "Cambiar tarea relacionada",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = AzulMarinoInc
+                                    )
+
+                                    ExposedDropdownMenuBox(
+                                        expanded = selectorTareaExpandido,
+                                        onExpandedChange = {
+                                            if (!guardandoTarea && !resolviendo && !guardandoFotografia) {
+                                                selectorTareaExpandido = !selectorTareaExpandido
+                                            }
+                                        },
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        val nombreSeleccionado = if (tareaSeleccionada == null) {
+                                            "Sin tarea relacionada"
+                                        } else {
+                                            tareasDisponibles.firstOrNull {
+                                                it.idTarea == tareaSeleccionada
+                                            }?.titulo ?: "Tarea #$tareaSeleccionada"
+                                        }
+
+                                        OutlinedTextField(
+                                            value = nombreSeleccionado,
+                                            onValueChange = {},
+                                            readOnly = true,
+                                            label = { Text("Seleccionar tarea") },
+                                            trailingIcon = {
+                                                ExposedDropdownMenuDefaults.TrailingIcon(
+                                                    expanded = selectorTareaExpandido
+                                                )
+                                            },
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .menuAnchor(),
+                                            enabled = !guardandoTarea && !resolviendo && !guardandoFotografia,
+                                            shape = RoundedCornerShape(12.dp),
+                                            textStyle = MaterialTheme.typography.bodyLarge.copy(
+                                                color = AzulMarinoInc
+                                            ),
+                                            colors = OutlinedTextFieldDefaults.colors(
+                                                focusedTextColor = AzulMarinoInc,
+                                                unfocusedTextColor = AzulMarinoInc,
+                                                disabledTextColor = AzulMarinoInc,
+                                                focusedLabelColor = AzulCorporativoInc,
+                                                unfocusedLabelColor = GrisInc,
+                                                focusedBorderColor = AzulCorporativoInc,
+                                                unfocusedBorderColor = GrisInc,
+                                                focusedTrailingIconColor = AzulCorporativoInc,
+                                                unfocusedTrailingIconColor = AzulMarinoInc
+                                            )
+                                        )
+
+                                        ExposedDropdownMenu(
+                                            expanded = selectorTareaExpandido,
+                                            onDismissRequest = { selectorTareaExpandido = false },
+                                            containerColor = Color.White
+                                        ) {
+                                            DropdownMenuItem(
+                                                text = {
+                                                    Text("Sin tarea relacionada", color = AzulMarinoInc)
+                                                },
+                                                onClick = {
+                                                    tareaSeleccionada = null
+                                                    seleccionTareaModificada = true
+                                                    selectorTareaExpandido = false
+                                                }
+                                            )
+                                            tareasDisponibles.forEach { tarea ->
+                                                DropdownMenuItem(
+                                                    text = {
+                                                        Text(tarea.titulo, color = AzulMarinoInc)
+                                                    },
+                                                    onClick = {
+                                                        tareaSeleccionada = tarea.idTarea
+                                                        seleccionTareaModificada = true
+                                                        selectorTareaExpandido = false
+                                                    }
+                                                )
+                                            }
+                                        }
+                                    }
+
+                                    Button(
+                                        onClick = {
+                                            viewModel.actualizarTareaRelacionada(
+                                                id = idIncidencia,
+                                                token = token,
+                                                idTarea = tareaSeleccionada
+                                            )
+                                        },
+                                        enabled = !guardandoTarea && !resolviendo &&
+                                                !guardandoFotografia &&
+                                                tareaSeleccionada != incidenciaActual.idTarea,
+                                        modifier = Modifier.fillMaxWidth(),
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = AzulCorporativoInc,
+                                            contentColor = Color.White
+                                        )
+                                    ) {
+                                        if (guardandoTarea) {
+                                            CircularProgressIndicator(
+                                                modifier = Modifier.size(20.dp),
+                                                strokeWidth = 2.dp,
+                                                color = Color.White
+                                            )
+                                        } else {
+                                            Text("Guardar asociación")
+                                        }
+                                    }
+                                }
                             }
                         }
 
@@ -367,6 +503,9 @@ fun DetalleIncidenciaScreen(
                                         maxLines = 6,
                                         enabled = !resolviendo && !guardandoFotografia,
                                         shape = RoundedCornerShape(12.dp),
+                                        textStyle = MaterialTheme.typography.bodyLarge.copy(
+                                            color = AzulMarinoInc
+                                        ),
                                         colors = OutlinedTextFieldDefaults.colors(
                                             focusedBorderColor = AzulCorporativoInc,
                                             focusedLabelColor = AzulCorporativoInc
@@ -405,7 +544,7 @@ fun DetalleIncidenciaScreen(
                                     }
 
                                     Text(
-                                        text = "Solo el responsable asignado puede resolver esta incidencia.",
+                                        text = "Puedes resolver incidencias asignadas a ti o creadas por ti sin otro responsable.",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = GrisInc
                                     )

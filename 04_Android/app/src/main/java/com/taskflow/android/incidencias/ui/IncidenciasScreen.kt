@@ -30,6 +30,7 @@ fun IncidenciasScreen(
     viewModel: IncidenciasViewModel = hiltViewModel()
 ) {
     val incidencias by viewModel.incidencias.collectAsState()
+    val titulosTareas by viewModel.titulosTareas.collectAsState()
     val cargando by viewModel.cargando.collectAsState()
     val error by viewModel.error.collectAsState()
 
@@ -188,6 +189,7 @@ fun IncidenciasScreen(
                         ) { incidencia ->
                             IncidenciaCard(
                                 incidencia = incidencia,
+                                tituloTarea = incidencia.idTarea?.let { titulosTareas[it] },
                                 onClick = {
                                     onIncidenciaClick(
                                         incidencia.idIncidencia
@@ -205,6 +207,7 @@ fun IncidenciasScreen(
 @Composable
 private fun IncidenciaCard(
     incidencia: IncidenciaDto,
+    tituloTarea: String?,
     onClick: () -> Unit
 ) {
     Card(
@@ -295,6 +298,24 @@ private fun IncidenciaCard(
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis
             )
+
+            if (incidencia.idTarea != null) {
+                HorizontalDivider(color = Color(0xFFE2E8F0))
+
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = "Tarea relacionada",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = AzulCorporativoListaInc
+                    )
+                    Text(
+                        text = tituloTarea ?: "Tarea #${incidencia.idTarea}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Medium,
+                        color = AzulMarinoListaInc
+                    )
+                }
+            }
         }
     }
 }

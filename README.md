@@ -6,218 +6,175 @@
 
 TaskFlow es un sistema de gestión orientado a empresas que permite organizar tareas e incidencias, facilitando la comunicación, la asignación de responsabilidades y el seguimiento del trabajo entre administradores y empleados.
 
-El proyecto se desarrolla como Trabajo de Fin de Ciclo del Ciclo Formativo de Grado Superior en Desarrollo de Aplicaciones Multiplataforma (DAM).
+Se desarrolla como **Trabajo de Fin de Ciclo del Ciclo Formativo de Grado Superior en Desarrollo de Aplicaciones Multiplataforma (DAM)**.
 
-El objetivo es desarrollar una solución multiplataforma compuesta por dos aplicaciones cliente, una API REST y una base de datos centralizada.
+La solución utiliza una arquitectura **cliente-servidor** compuesta por una aplicación de escritorio para administradores, una aplicación Android para empleados, una API REST y una base de datos SQL Server. La API centraliza el acceso a los datos y las reglas de autenticación y autorización.
 
-La solución sigue una arquitectura cliente-servidor que permite compartir la información entre las aplicaciones y mantener centralizadas las operaciones de acceso a datos, autenticación y autorización.
-
-Actualmente están implementadas la base de datos, la API REST, la aplicación de escritorio Windows Forms y la aplicación Android para empleados. Las funcionalidades principales de ambos clientes se han probado manualmente y se encuentra pendiente la revisión integral y la documentación final.
+**Estado actual:** los cuatro componentes principales están implementados y se han probado sus funcionalidades esenciales. El proyecto se encuentra en fase de revisión, documentación y preparación de la entrega final.
 
 ## Objetivos del proyecto
 
-Los objetivos principales de TaskFlow son:
-
-- Centralizar la gestión de tareas e incidencias de una empresa.
-
-- Facilitar la asignación y seguimiento del trabajo.
-
-- Permitir diferentes operaciones según el rol del usuario.
-
-- Proporcionar una aplicación de escritorio para administradores.
-
+- Centralizar la gestión de tareas e incidencias.
+- Facilitar la asignación de responsabilidades y el seguimiento del trabajo.
+- Diferenciar las operaciones disponibles según el rol del usuario.
+- Proporcionar una aplicación Windows Forms para administradores.
 - Proporcionar una aplicación Android para empleados.
+- Sincronizar los datos a través de una API REST.
+- Garantizar la integridad de la información mediante SQL Server.
+- Aplicar autenticación JWT y autorización según roles y usuario autenticado.
+- Desarrollar una solución modular que integre los conocimientos adquiridos durante el ciclo DAM.
 
-- Mantener la información sincronizada mediante una API REST.
+## Tecnologías utilizadas
 
-- Garantizar la integridad de los datos mediante SQL Server.
+| Componente | Tecnologías |
+| --- | --- |
+| Base de datos | SQL Server, T-SQL, SQL Server Management Studio (SSMS) |
+| API REST | C#, ASP.NET Core Web API, .NET 10, Entity Framework Core (Database-First), JWT |
+| Aplicación de escritorio | C#, Windows Forms, HTTP, DataGridView |
+| Aplicación Android | Kotlin, Jetpack Compose, Retrofit, OkHttp, Hilt, ViewModel, StateFlow, Navigation Compose |
+| Acceso remoto para pruebas | Tailscale (red privada VPN) |
+| Desarrollo y control de versiones | Visual Studio, Android Studio, Visual Studio Code, Git y GitHub |
+| Documentación y diagramas | Microsoft Word, Markdown, diagrams.net |
 
-- Implementar autenticación y autorización mediante JWT.
+## Arquitectura del sistema
 
-- Aplicar una arquitectura modular que facilite el mantenimiento.
+```text
+                 ┌─────────────────────────┐
+                 │    SQL Server           │
+                 │    TaskFlowDB           │
+                 └────────────┬────────────┘
+                              │
+                 ┌────────────▼────────────┐
+                 │ ASP.NET Core Web API    │
+                 │ JWT · Reglas de acceso  │
+                 │ Entity Framework Core   │
+                 └────────────┬────────────┘
+                              │ HTTP / HTTPS
+                 ┌────────────┴────────────┐
+                 │                         │
+       ┌─────────▼─────────┐     ┌─────────▼─────────┐
+       │ Windows Forms     │     │ Android           │
+       │ Administradores   │     │ Empleados         │
+       └───────────────────┘     └───────────────────┘
+```
 
-- Integrar los conocimientos adquiridos durante el ciclo DAM.
+La API y la base de datos se ejecutan en el equipo servidor durante el desarrollo. Para las pruebas desde un teléfono fuera de la red local se ha utilizado **Tailscale**, evitando publicar directamente la API en Internet.
 
 ## Aplicaciones
 
-El sistema está compuesto por los siguientes componentes.
+### Aplicación de escritorio — Windows Forms
 
-### Aplicación de escritorio
+Desarrollada en **C# y Windows Forms**, está destinada a los administradores. Se comunica con la API mediante peticiones HTTP autenticadas con JWT.
 
-Desarrollada en **C# y Windows Forms**, está destinada a los administradores.
+**Funcionalidades implementadas:**
 
-Permite realizar operaciones de gestión y supervisión mediante una interfaz gráfica conectada con la API REST.
+- Inicio de sesión con correo electrónico y contraseña.
+- Gestión de sesión y token JWT.
+- Consulta, creación, edición y desactivación de usuarios.
+- Consulta, creación, edición y eliminación de tareas.
+- Asignación de tareas a empleados y gestión de estados, prioridades y fechas.
+- Consulta, creación, edición, resolución y eliminación de incidencias.
+- Asignación de responsables y asociación opcional de incidencias a tareas.
+- Búsqueda y filtrado de registros.
+- Listados y estadísticas básicas en la interfaz principal.
 
-Funcionalidades implementadas:
+La interfaz utiliza formularios, controles de usuario y tablas `DataGridView`. Las operaciones principales se han probado manualmente.
 
-- Inicio de sesión mediante correo electrónico y contraseña.
+### Aplicación Android — Kotlin y Jetpack Compose
 
-- Autenticación de las peticiones mediante JWT.
+Aplicación destinada a empleados, desarrollada en **Kotlin y Jetpack Compose**. Utiliza **Retrofit y OkHttp** para consumir la API, **Hilt** para la inyección de dependencias, **ViewModel y StateFlow** para el estado de la interfaz y **Navigation Compose** para la navegación.
 
-- Consulta y gestión de usuarios.
+La estructura de código organiza las funcionalidades en paquetes `login`, `main`, `tareas`, `incidencias`, `perfil`, `di` y `ui.theme`, separando las capas `data`, `domain` y `ui` cuando corresponde.
 
-- Creación y modificación de usuarios.
+**Inicio de sesión y navegación**
 
-- Desactivación de usuarios.
+- Autenticación mediante correo electrónico y contraseña.
+- Obtención y utilización del token JWT.
+- Acceso a la pantalla principal y navegación entre tareas, incidencias y perfil.
+- Mantenimiento de los datos del usuario durante la sesión actual.
 
-- Consulta y gestión de tareas.
+No se ha incorporado persistencia de sesión mediante DataStore ni Room.
 
-- Creación, edición y eliminación de tareas.
+**Tareas**
 
-- Asignación de tareas a empleados.
+- Consulta de tareas accesibles al empleado autenticado.
+- Visualización del listado y del detalle de cada tarea.
+- Consulta de título, descripción, estado, prioridad y demás información disponible.
+- Actualización de los estados permitidos mediante la API.
+- Ajustes visuales finales en el selector de estado para mejorar la legibilidad de las opciones.
 
-- Gestión de prioridades, estados y fechas.
+**Incidencias**
 
-- Consulta y gestión de incidencias.
+- Consulta del listado y del detalle de incidencias accesibles al empleado.
+- Creación de nuevas incidencias y selección de prioridad.
+- Asociación a tareas cuando corresponde.
+- Actualización y resolución de incidencias conforme a los permisos establecidos.
+- Refresco de la información tras las operaciones.
 
-- Creación, edición y eliminación de incidencias.
+**Fotografías de incidencias**
 
-- Asignación de responsables a incidencias.
+- Selección de fotografías desde el dispositivo.
+- Vista previa antes del envío y posibilidad de cambiar o cancelar la selección.
+- Subida de imágenes mediante peticiones multipart a la API.
+- Almacenamiento de archivos en el servidor y de su referencia en SQL Server.
+- Consulta de la fotografía asociada a una incidencia.
+- Botón **Ver fotografía** disponible cuando existe una imagen adjunta.
+- Opción de **guardar la fotografía** desde su visualización.
+- Mejoras de colores, anchura y estados de los botones para facilitar su uso.
 
-- Asociación opcional de incidencias a tareas.
+Las fotografías generadas durante las pruebas no deben incorporarse al repositorio Git.
 
-- Registro de la resolución de incidencias.
+**Mi perfil**
 
-- Búsqueda y filtrado de información.
+- Consulta del nombre, apellidos, correo electrónico, rol e identificador del empleado.
+- Pantalla de solo lectura; la modificación de los datos corresponde al administrador.
 
-- Visualización de listados y estadísticas básicas.
+La aplicación se ha probado en el emulador de Android Studio y se ha compartido una APK para realizar pruebas desde un dispositivo Android externo.
 
-La aplicación utiliza formularios Windows Forms, controles de usuario, tablas `DataGridView` y peticiones HTTP para comunicarse con la API.
+## Conectividad remota con Tailscale
 
-Las operaciones principales de usuarios, tareas e incidencias han sido implementadas y probadas manualmente.
+Para comprobar el funcionamiento de la aplicación Android fuera de la red local, se ha utilizado **Tailscale**, una solución de conectividad privada basada en WireGuard.
 
-### Aplicación Android
+**Escenario de pruebas:**
 
-La aplicación Android está desarrollada en **Kotlin y Jetpack Compose** y constituye el cliente móvil de TaskFlow para los empleados. Se comunica con la API REST de ASP.NET Core y utiliza el token JWT obtenido en el inicio de sesión para realizar peticiones autenticadas.
+1. El equipo que aloja la API REST y SQL Server se conecta a una red privada de Tailscale.
+2. El dispositivo Android de pruebas se incorpora a la red privada mediante Tailscale, con los permisos de acceso correspondientes.
+3. La aplicación Android se configura para acceder a la API mediante una dirección accesible desde esa red privada.
+4. La API procesa las peticiones y accede a SQL Server desde el equipo servidor.
+5. Se comprueba el acceso a las funcionalidades de TaskFlow desde el dispositivo móvil.
 
-### Arquitectura y organización
+Esta solución permite realizar pruebas remotas sin abrir puertos del router ni exponer públicamente el servidor. **Tailscale no sustituye la autenticación JWT ni la autorización de la API.**
 
-El proyecto Android está situado en `04_Android/` y organiza las funcionalidades por paquetes, separando cuando corresponde las capas `data`, `domain` y `ui`.
+**Consideraciones:**
 
-- `login`: autenticación, DTOs, repositorio, caso de uso y pantalla de inicio de sesión.
-- `main`: pantalla principal con acceso a las funcionalidades del empleado.
-- `tareas`: consulta de tareas, detalle y actualización de estado.
-- `incidencias`: listado, detalle, creación, resolución y gestión de fotografías.
-- `perfil`: consulta de los datos del usuario autenticado.
-- `di`: configuración de dependencias mediante Hilt.
-- `ui.theme`: configuración del tema visual de Jetpack Compose.
-
-Se utilizan **Retrofit y OkHttp** para la comunicación HTTP, **ViewModel y StateFlow** para gestionar el estado de las pantallas, **Hilt** para la inyección de dependencias y **Navigation Compose** para la navegación.
-
-### Inicio de sesión y navegación
-
-- Pantalla de acceso con correo electrónico y contraseña.
-- Validación de credenciales mediante la API REST.
-- Recepción de la información básica del usuario y del token JWT.
-- Navegación a la pantalla principal después de iniciar sesión.
-- Utilización del token en las peticiones protegidas.
-- Navegación entre inicio, tareas, incidencias y perfil.
-
-Los datos del usuario autenticado se mantienen en el estado de la aplicación durante la sesión actual. No se ha incorporado persistencia de sesión mediante DataStore ni Room.
-
-### Gestión de tareas
-
-- Consulta de las tareas accesibles al empleado autenticado.
-- Visualización del listado de tareas.
-- Consulta de los detalles de una tarea.
-- Visualización de información como título, descripción, estado y prioridad.
-- Actualización del estado de las tareas permitidas.
-- Comunicación con la API para consultar y guardar los cambios.
-
-### Gestión de incidencias
-
-- Consulta del listado de incidencias accesibles al empleado.
-- Visualización de los detalles de una incidencia.
-- Registro de nuevas incidencias con sus datos principales.
-- Selección de prioridad y asociación a tareas cuando corresponde.
-- Consulta y actualización de información conforme a los permisos establecidos.
-- Resolución de incidencias autorizadas.
-- Actualización de los datos mostrados después de las operaciones.
-
-### Fotografías de incidencias
-
-Se ha incorporado la posibilidad de adjuntar fotografías a las incidencias desde Android.
-
-- Selección de una imagen desde el dispositivo.
-- Vista previa de la imagen seleccionada antes de guardarla.
-- Posibilidad de cambiar o cancelar la selección.
-- Envío de la fotografía a la API mediante una petición multipart.
-- Almacenamiento del archivo en el servidor y de su referencia en SQL Server.
-- Consulta y visualización de la fotografía asociada a una incidencia.
-
-La API dispone de endpoints específicos para subir y consultar fotografías. Los archivos generados durante las pruebas se almacenan fuera del control de versiones y no deben incorporarse al repositorio.
-
-### Mi perfil
-
-Se ha implementado la pantalla **Mi perfil**, accesible desde la pantalla principal.
-
-Permite consultar:
-
-- Nombre.
-- Apellidos.
-- Correo electrónico.
-- Rol.
-- Identificador del usuario.
-
-La información se obtiene de los datos del usuario autenticado recibidos durante el inicio de sesión. La pantalla es de **solo lectura**: la modificación de los datos personales y laborales corresponde al administrador mediante Windows Forms.
-
-### Pruebas realizadas
-
-Durante el desarrollo se han realizado pruebas manuales en el emulador de Android Studio para comprobar:
-
-- Inicio de sesión y acceso a la pantalla principal.
-- Navegación entre pantallas.
-- Consulta y detalle de tareas.
-- Actualización de estados de tareas.
-- Consulta, creación y detalle de incidencias.
-- Subida, previsualización y consulta de fotografías.
-- Visualización de los datos de Mi perfil.
-- Comunicación entre Android, la API REST y SQL Server.
-
-La implementación funcional principal de Android se considera completada. Quedan pendientes las pruebas integrales finales, la revisión de errores y seguridad y la documentación de resultados.
+- El equipo servidor debe estar encendido, con la API iniciada y con acceso a la base de datos.
+- El teléfono debe disponer de conexión de datos o Wi-Fi y estar conectado a Tailscale.
+- La configuración de red, el firewall y la URL de la API deben permitir la comunicación.
+- Las direcciones privadas, claves, tokens y credenciales reales no se publican en este repositorio.
+- La APK es una aplicación **Android**; no se puede instalar directamente en iOS.
 
 ## Estructura del repositorio
 
 ```text
-
 TASKFLOW/
-
 │
-
 ├── 01_Documentacion/
-
 │
-
 ├── 02_BaseDatos/
-
-│   ├── 01_Crear_BaseDatos.sql
-
-│   ├── 02_Crear_Tablas.sql
-
-│   └── 03_Pruebas_BaseDatos.sql
-
+│   ├── 01_Crear_BaseDatos.sql
+│   ├── 02_Crear_Tablas.sql
+│   └── 03_Pruebas_BaseDatos.sql
 │
-
 ├── 03_API/
-
-│   └── TaskFlow/
-
-│       ├── TaskFlow.Api/
-
-│       ├── TaskFlow.Core/
-
-│       ├── TaskFlow.Data/
-
-│       └── TaskFlow.Desktop/
-
-│           ├── DTOs/
-
-│           ├── Forms/
-
-│           └── UserControls/
-
+│   └── TaskFlow/
+│       ├── TaskFlow.Api/
+│       ├── TaskFlow.Core/
+│       ├── TaskFlow.Data/
+│       └── TaskFlow.Desktop/
+│           ├── DTOs/
+│           ├── Forms/
+│           └── UserControls/
 │
-
 ├── 04_Android/
 │   ├── app/
 │   │   └── src/main/java/com/taskflow/android/
@@ -230,365 +187,168 @@ TASKFLOW/
 │   │       └── ui/theme/
 │   ├── gradle/
 │   └── settings.gradle.kts
-
 │
-
 ├── 05_Desktop/
-
-│
-
 ├── 06_Diagramas/
-
-│
-
 ├── 07_Pruebas/
-
-│
-
 ├── 08_Memoria_TFG/
-
-│
-
 ├── README.md
-
 └── .gitignore
-
 ```
 
-La aplicación Windows Forms se encuentra integrada en la solución .NET situada en `03_API/TaskFlow/`.
-
-Las carpetas reservadas para fases posteriores se utilizarán según las necesidades del desarrollo.
+La aplicación Windows Forms se encuentra dentro de la solución .NET de `03_API/TaskFlow/`. Algunas carpetas se reservaron para organizar las fases y la documentación del proyecto; su contenido puede variar respecto al esquema mostrado.
 
 ## Estado del proyecto
 
-**Fecha de actualización: 19 de noviembre de 2026.**
-
-**Fase actual: integración, revisión final, pruebas y documentación del sistema.**
-
-### Fases completadas
-
-#### Análisis y diseño
-
-- [x] Análisis funcional inicial.
-
-- [x] Validación de la propuesta por el profesorado.
-
-- [x] Definición de objetivos y alcance.
-
-- [x] Identificación de usuarios y roles.
-
-- [x] Diseño conceptual de las entidades.
-
-- [x] Elaboración del diagrama entidad-relación.
-
-- [x] Definición de la arquitectura general.
-
-#### Base de datos
-
-- [x] Creación de TaskFlowDB.
-
-- [x] Creación de las tablas Usuario, Tarea e Incidencia.
-
-- [x] Configuración de claves primarias.
-
-- [x] Configuración de claves foráneas.
-
-- [x] Implementación de restricciones de integridad.
-
-- [x] Pruebas de inserción y validación.
-
-- [x] Versionado de los scripts SQL.
-
-#### API REST
-
-- [x] Creación de la solución ASP.NET Core.
-
-- [x] Configuración de Entity Framework Core.
-
-- [x] Implementación de Database-First.
-
-- [x] Implementación de endpoints de usuarios.
-
-- [x] Implementación de endpoints de tareas.
-
-- [x] Implementación de endpoints de incidencias.
-
-- [x] Implementación de autenticación JWT.
-
-- [x] Implementación de autorización por roles.
-
-- [x] Restricciones según usuario autenticado.
-
-- [x] Actualización de estados de tareas.
-
-- [x] Resolución de incidencias.
-
-- [x] Pruebas HTTP manuales de los endpoints.
-- [x] Endpoints para subir y consultar fotografías de incidencias.
-
-#### Aplicación de escritorio
-
-- [x] Creación del proyecto Windows Forms.
-
-- [x] Implementación del inicio de sesión.
-
-- [x] Integración con la API REST.
-
-- [x] Gestión de sesión y token JWT.
-
-- [x] Desarrollo de la pantalla de usuarios.
-
-- [x] Consulta y gestión de usuarios.
-
-- [x] Desarrollo de la pantalla de tareas.
-
-- [x] Creación de tareas.
-
-- [x] Edición de tareas.
-
-- [x] Eliminación de tareas.
-
-- [x] Desarrollo de la pantalla de incidencias.
-
-- [x] Consulta de incidencias.
-
-- [x] Búsqueda y filtrado de incidencias.
-
-- [x] Creación de incidencias.
-
-- [x] Edición de incidencias.
-
-- [x] Resolución de incidencias.
-
-- [x] Eliminación de incidencias.
-
-- [x] Actualización de listados y estadísticas.
-
-- [x] Pruebas funcionales manuales de las operaciones principales.
-- [x] Pantalla principal de inicio con información resumida.
-
-#### Aplicación Android
-
-- [x] Crear y configurar el proyecto Android.
-- [x] Definir la estructura inicial de la aplicación.
-- [x] Implementar la navegación entre pantallas.
-- [x] Diseñar la pantalla de inicio de sesión.
-- [x] Conectar Android con la API REST.
-- [x] Implementar autenticación JWT.
-- [x] Gestionar el usuario autenticado durante la sesión.
-- [x] Mostrar tareas asignadas.
-- [x] Mostrar detalles de las tareas.
-- [x] Permitir actualizar estados de tareas.
-- [x] Mostrar incidencias accesibles.
-- [x] Implementar registro de incidencias.
-- [x] Implementar resolución de incidencias.
-- [x] Integrar fotografías de incidencias.
-- [x] Implementar previsualización y consulta de fotografías.
-- [x] Implementar pantalla Mi perfil de solo lectura.
-- [x] Realizar pruebas manuales de las funcionalidades principales en el emulador.
-
-### Fases pendientes
-
-#### Integración y pruebas
-
-- [ ] Revisar validaciones y seguridad de la API.
-
-- [ ] Revisar la gestión de errores de las aplicaciones.
-
-- [ ] Probar los flujos completos entre clientes y API.
-
-- [ ] Verificar restricciones según roles.
-
-- [ ] Verificar integridad de los datos.
-
-- [ ] Realizar pruebas integrales del sistema.
-
-- [ ] Corregir errores detectados.
-
-- [ ] Revisar la presentación final de las interfaces.
-
-#### Documentación y entrega
-
-- [ ] Actualizar la documentación técnica.
-
-- [ ] Documentar las pruebas realizadas.
-
-- [ ] Incorporar capturas de las aplicaciones.
-
-- [ ] Elaborar la memoria final del TFG.
-
-- [ ] Preparar la demostración del sistema.
-
-- [ ] Revisar el repositorio.
-
-- [ ] Preparar la entrega final.
-
-## Pruebas y validación
-
-Durante el desarrollo se realizan pruebas manuales de los distintos componentes.
+**Última actualización: 23 de noviembre de 2026.**  
+**Fase actual: cierre técnico, revisión de la memoria y preparación de la entrega.**  
+**Fecha límite prevista: 30 de noviembre de 2026.**
+
+### Análisis y diseño
+
+- [x] Análisis funcional y validación de la propuesta por el profesorado.
+- [x] Definición de objetivos, alcance, usuarios y roles.
+- [x] Diseño del modelo de datos y diagrama entidad-relación.
+- [x] Definición de la arquitectura cliente-servidor.
 
 ### Base de datos
 
-Se comprueba:
-
-- Integridad referencial.
-
-- Restricciones de campos obligatorios.
-
-- Unicidad de correos electrónicos.
-
-- Validez de estados y prioridades.
-
-- Reglas de resolución de incidencias.
+- [x] Creación de `TaskFlowDB` en SQL Server.
+- [x] Tablas `Usuario`, `Tarea` e `Incidencia`.
+- [x] Claves primarias, foráneas y restricciones de integridad.
+- [x] Pruebas de inserción, unicidad y validación.
+- [x] Versionado de scripts SQL.
 
 ### API REST
 
-Se comprueba:
+- [x] Creación de la solución ASP.NET Core.
+- [x] Configuración de Entity Framework Core con enfoque Database-First.
+- [x] Endpoints de usuarios, tareas e incidencias.
+- [x] Autenticación JWT y autorización por roles.
+- [x] Restricciones según usuario autenticado.
+- [x] Actualización de tareas y resolución de incidencias.
+- [x] Endpoints de subida y consulta de fotografías.
+- [x] Pruebas HTTP manuales de las operaciones principales.
 
-- Funcionamiento de endpoints.
+### Aplicación Windows Forms
 
-- Autenticación.
-
-- Autorización.
-
-- Respuestas HTTP.
-
-- Validación de datos.
-
-- Restricciones de acceso.
-
-### Aplicación de escritorio
-
-Se comprueba:
-
-- Inicio de sesión.
-
-- Consulta de información.
-
-- Creación de registros.
-
-- Modificación de registros.
-
-- Eliminación de registros.
-
-- Actualización de tablas.
-
-- Funcionamiento de filtros.
-
-- Resolución de incidencias.
+- [x] Inicio de sesión y gestión de token JWT.
+- [x] Gestión de usuarios.
+- [x] Gestión de tareas y asignaciones.
+- [x] Gestión y resolución de incidencias.
+- [x] Búsquedas, filtros y actualización de listados.
+- [x] Pantalla principal y estadísticas básicas.
+- [x] Pruebas manuales de las operaciones principales.
 
 ### Aplicación Android
 
-Se comprueba:
+- [x] Creación del proyecto y organización inicial.
+- [x] Navegación e inicio de sesión con JWT.
+- [x] Listado, detalle y cambio de estado de tareas.
+- [x] Listado, creación, detalle y resolución de incidencias.
+- [x] Selección, previsualización, subida y consulta de fotografías.
+- [x] Opción de guardar fotografías desde su visualización.
+- [x] Pantalla Mi perfil de solo lectura.
+- [x] Ajustes visuales de botones y selector de estados.
+- [x] Pruebas manuales en el emulador.
+- [x] Generación y compartición de APK para pruebas externas.
 
-- Inicio de sesión y navegación.
-- Consulta de tareas y actualización de estados.
-- Consulta y registro de incidencias.
-- Subida y visualización de fotografías.
-- Visualización del perfil del empleado.
-- Comunicación con la API REST y SQL Server.
+### Conectividad e integración
 
-### Pruebas pendientes
+- [x] Configuración de conectividad privada con Tailscale para pruebas remotas.
+- [x] Incorporación de un dispositivo Android externo al escenario de pruebas.
+- [ ] Documentar y verificar una batería final de pruebas extremo a extremo desde red externa.
+- [ ] Revisar casos de error, validaciones y permisos de todos los roles.
+- [ ] Verificar el comportamiento al perder conectividad con la API.
 
-Quedan pendientes las pruebas integrales finales de los dos clientes con la API, la revisión de permisos y la validación final del sistema completo.
+### Documentación y entrega
+
+- [x] Elaboración de la memoria del TFG en Word.
+- [x] Incorporación de capturas de las aplicaciones, arquitectura y entorno de desarrollo.
+- [x] Revisión visual de capturas y corrección del indicador de mayúsculas superpuesto.
+- [x] Actualización del README con el estado de cierre del proyecto.
+- [ ] Revisión final de ortografía, índice, pies de figura y paginación de la memoria.
+- [ ] Revisión final de configuración, seguridad y archivos del repositorio.
+- [ ] Preparar la demostración del sistema.
+- [ ] Realizar el commit final y comprobar la sincronización con GitHub.
+- [ ] Preparar y efectuar la entrega académica.
+
+## Pruebas y validación
+
+Las pruebas realizadas durante el desarrollo han sido principalmente **manuales**. No se presenta una batería automatizada de pruebas como parte del alcance implementado.
+
+| Componente | Comprobaciones realizadas |
+| --- | --- |
+| SQL Server | Integridad referencial, campos obligatorios, correo único, estados y prioridades válidos, condiciones de resolución |
+| API REST | Endpoints, autenticación, autorización, respuestas HTTP, restricciones de acceso y gestión de fotografías |
+| Windows Forms | Inicio de sesión, consultas, altas, modificaciones, bajas, filtros, listados y resolución de incidencias |
+| Android | Inicio de sesión, navegación, tareas, incidencias, fotografías y perfil |
+| Conectividad | Configuración de acceso remoto mediante Tailscale y preparación de pruebas con una APK en dispositivo externo |
+
+**Pendiente de cierre:** documentar los resultados de una comprobación integral final que abarque los dos clientes, la API, SQL Server y el acceso remoto, incluyendo errores de conexión y permisos.
 
 ## Seguridad
 
-TaskFlow incorpora diferentes medidas de seguridad.
-
 ### Medidas implementadas
 
-- Almacenamiento de contraseñas mediante hash.
-
+- Contraseñas almacenadas mediante hash.
 - Autenticación basada en JWT.
-
-- Autorización mediante roles.
-
-- Restricciones de acceso según usuario autenticado.
-
+- Autorización por roles y restricciones según el usuario autenticado.
 - Validación de datos desde la API.
-
 - Restricciones de integridad en SQL Server.
+- Gestión de la clave JWT mediante User Secrets durante el desarrollo.
+- Conectividad privada mediante Tailscale para las pruebas remotas.
 
-- Almacenamiento de la clave JWT mediante User Secrets durante el desarrollo.
+### Comprobaciones antes de la entrega
 
-### Revisiones pendientes
+- [ ] Confirmar que no se incluyen contraseñas, cadenas de conexión con credenciales, claves JWT ni tokens de Tailscale.
+- [ ] Revisar `appsettings`, configuración Android y archivos ignorados por Git.
+- [ ] Evitar incorporar imágenes de prueba, bases de datos locales, archivos temporales o compilaciones innecesarias.
+- [ ] Verificar mensajes de error y permisos en los flujos principales.
 
-- Revisión final de configuración y credenciales.
-
-- Comprobación de que no se publican secretos.
-
-- Revisión de mensajes de error.
-
-- Verificación de permisos en los flujos completos.
-
-- Pruebas finales de autenticación y autorización.
+La solución se ha desarrollado con fines académicos; su despliegue en producción requeriría revisiones adicionales de seguridad, configuración y operación.
 
 ## Documentación
 
-El repositorio incluye documentación del análisis funcional, el modelo de datos y los diagramas del sistema.
-
-Entre los archivos del proyecto se encuentran:
+El proyecto dispone de documentación de análisis, diseño, implementación y pruebas. Entre los recursos del repositorio se encuentran:
 
 - `01_Documentacion/TaskFlow_Modelo_Datos_v0.1.md`: modelo conceptual inicial.
-
 - `06_Diagramas/TaskFlow_Modelo_ER.drawio`: diagrama entidad-relación editable.
-
 - `02_BaseDatos/01_Crear_BaseDatos.sql`: creación de la base de datos.
-
 - `02_BaseDatos/02_Crear_Tablas.sql`: definición de tablas y restricciones.
-
 - `02_BaseDatos/03_Pruebas_BaseDatos.sql`: pruebas de integridad.
+- `08_Memoria_TFG/`: ubicación prevista para la memoria final y materiales asociados, según la organización del repositorio.
 
-La documentación se ampliará con las decisiones técnicas, pruebas, capturas de pantalla y resultados finales.
+La **memoria del TFG** se ha redactado en Microsoft Word e incorpora explicaciones de arquitectura, base de datos, API, Windows Forms, Android, conectividad y capturas reales del proyecto. Se encuentra en fase de revisión final previa a su entrega.
+
+## Requisitos generales para ejecutar el sistema
+
+1. Disponer de SQL Server con la base de datos `TaskFlowDB` creada a partir de los scripts del repositorio.
+2. Configurar de forma local la conexión de la API a SQL Server y los secretos necesarios, sin subirlos a Git.
+3. Iniciar la API ASP.NET Core y comprobar su disponibilidad.
+4. Ejecutar el cliente Windows Forms o configurar e instalar la aplicación Android con una URL de API accesible.
+5. Para conexiones remotas de prueba, conectar el servidor y el dispositivo Android a la red privada de Tailscale y verificar la comunicación.
+6. Iniciar sesión con usuarios de prueba autorizados.
+
+Los detalles concretos de direcciones, puertos, cuentas y secretos dependen del entorno de ejecución y no se incluyen en este README.
 
 ## Versionado
 
-El proyecto utiliza Git y GitHub para el control de versiones.
+El proyecto utiliza **Git y GitHub**, con un repositorio privado durante el desarrollo. Los avances se registran mediante commits descriptivos.
 
-El desarrollo se realiza de forma incremental, registrando los avances mediante commits descriptivos.
-
-Se mantiene un repositorio privado durante el desarrollo del TFG.
-
-Cuando se alcance una primera versión completa y funcional del sistema, se podrá establecer un versionado formal y documentar las novedades en un archivo `CHANGELOG.md`.
+Antes del commit de cierre se comprobarán los archivos modificados, la exclusión de datos sensibles y la presencia de la versión definitiva de la memoria.
 
 ## Próximos pasos
 
-La implementación principal de la aplicación Android está completada. La siguiente fase se centrará en cerrar el proyecto y preparar su entrega.
-
-1. Revisar las validaciones, la autorización y la seguridad de los endpoints.
-2. Ejecutar pruebas integrales entre Windows Forms, Android, API REST y SQL Server.
-3. Comprobar la gestión de errores y corregir los defectos detectados.
-4. Revisar las interfaces y recopilar capturas para la memoria.
-5. Documentar la arquitectura, las funcionalidades y los resultados de las pruebas.
-6. Revisar el repositorio y preparar la demostración y entrega final.
+1. Revisar la memoria final en Word: índice, figuras, paginación y ortografía.
+2. Completar y documentar las pruebas integrales pendientes.
+3. Revisar la seguridad y el contenido del repositorio.
+4. Preparar una demostración breve de los flujos principales.
+5. Realizar el commit de cierre y subir los cambios a GitHub.
+6. Entregar el proyecto y la memoria antes del **30 de noviembre de 2026**.
 
 ## Contexto académico
 
-TaskFlow se desarrolla como Trabajo de Fin de Ciclo del Ciclo Formativo de Grado Superior en Desarrollo de Aplicaciones Multiplataforma.
+TaskFlow integra conocimientos de programación en C# y Kotlin, interfaces Windows Forms y Jetpack Compose, acceso a datos con Entity Framework Core, bases de datos SQL Server, servicios REST, autenticación, arquitectura de software, redes, control de versiones y documentación técnica.
 
-El proyecto integra conocimientos relacionados con:
-
-- Programación en C#.
-
-- Desarrollo de interfaces Windows Forms.
-
-- Programación en Kotlin.
-
-- Desarrollo de interfaces Android con Jetpack Compose.
-
-- Acceso a datos mediante Entity Framework Core.
-
-- Bases de datos relacionales SQL Server.
-
-- Desarrollo de servicios REST.
-
-- Autenticación y autorización.
-
-- Arquitectura de aplicaciones.
-
-- Control de versiones con Git.
-
-- Análisis, diseño, implementación y pruebas de software.
-
-El propósito es desarrollar una solución funcional que permita demostrar la aplicación práctica de los conocimientos adquiridos durante el ciclo formativo.
+Su propósito es demostrar mediante una solución funcional la aplicación práctica de los conocimientos adquiridos durante el ciclo formativo de **Desarrollo de Aplicaciones Multiplataforma**.

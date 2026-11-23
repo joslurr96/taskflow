@@ -7,7 +7,10 @@ import androidx.lifecycle.viewModelScope
 import com.taskflow.android.incidencias.data.IncidenciaDto
 import com.taskflow.android.incidencias.data.IncidenciasRepository
 import com.taskflow.android.incidencias.domain.GetIncidenciaUseCase
+import com.taskflow.android.tareas.data.TareaDto
+import com.taskflow.android.tareas.data.TareasRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -23,7 +26,8 @@ import javax.inject.Inject
 @HiltViewModel
 class DetalleIncidenciaViewModel @Inject constructor(
     private val getIncidenciaUseCase: GetIncidenciaUseCase,
-    private val repository: IncidenciasRepository
+    private val repository: IncidenciasRepository,
+    private val tareasRepository: TareasRepository
 ) : ViewModel() {
 
     // DATOS DE LA INCIDENCIA
@@ -34,10 +38,22 @@ class DetalleIncidenciaViewModel @Inject constructor(
     private val _cargando = MutableStateFlow(false)
     val cargando: StateFlow<Boolean> = _cargando
 
+    // TAREAS RELACIONADAS
+
+    private val _tareasDisponibles =
+        MutableStateFlow<List<TareaDto>>(emptyList())
+
+    val tareasDisponibles: StateFlow<List<TareaDto>> =
+        _tareasDisponibles
+
+    private val _guardandoTarea = MutableStateFlow(false)
+    val guardandoTarea: StateFlow<Boolean> = _guardandoTarea
+
     // FOTOGRAFÍA
 
     private val _guardandoFotografia = MutableStateFlow(false)
-    val guardandoFotografia: StateFlow<Boolean> = _guardandoFotografia
+    val guardandoFotografia: StateFlow<Boolean> =
+        _guardandoFotografia
 
     private val _fotografia = MutableStateFlow<ByteArray?>(null)
     val fotografia: StateFlow<ByteArray?> = _fotografia
@@ -62,7 +78,6 @@ class DetalleIncidenciaViewModel @Inject constructor(
         token: String
     ) {
         viewModelScope.launch {
-
             _cargando.value = true
             _error.value = null
             _incidencia.value = null
@@ -82,6 +97,8 @@ class DetalleIncidenciaViewModel @Inject constructor(
                             repository.obtenerFotografia(id, token)
                         }
                     } catch (e: Exception) {
+                        if (e is CancellationException) throw e
+
                         _error.value =
                             "La incidencia se ha cargado, pero no se pudo mostrar su fotografía."
                     }
@@ -96,13 +113,101 @@ class DetalleIncidenciaViewModel @Inject constructor(
                 }
 
             } catch (e: IOException) {
-                _error.value = "No se ha podido conectar con el servidor."
+                _error.value =
+                    "No se ha podido conectar con el servidor."
+
+            } catch (e: CancellationException) {
+                throw e
 
             } catch (e: Exception) {
-                _error.value = "Ha ocurrido un error al cargar la incidencia."
+                _error.value =
+                    "Ha ocurrido un error al cargar la incidencia."
 
             } finally {
                 _cargando.value = false
+            }
+        }
+    }
+
+    // CARGAR TAREAS DISPONIBLES
+
+    fun cargarTareasDisponibles(token: String) {
+        viewModelScope.launch {
+            try {
+                _tareasDisponibles.value =
+                    tareasRepository.getTareas(token)
+
+            } catch (e: CancellationException) {
+                throw e
+
+            } catch (e: Exception) {
+                _tareasDisponibles.value = emptyList()
+                _error.value =
+                    "No se pudieron cargar las tareas disponibles."
+            }
+        }
+    }
+
+    // ACTUALIZAR TAREA RELACIONADA
+
+    fun actualizarTareaRelacionada(
+        id: Int,
+        token: String,
+        idTarea: Int?
+    ) {
+        if (_guardandoTarea.value) return
+
+        if (_incidencia.value?.estado == "RESUELTA") {
+            _error.value =
+                "No puedes modificar una incidencia resuelta."
+            return
+        }
+
+        viewModelScope.launch {
+            _guardandoTarea.value = true
+            _error.value = null
+            _mensaje.value = null
+
+            try {
+                repository.actualizarTareaRelacionada(
+                    id = id,
+                    token = token,
+                    idTarea = idTarea
+                )
+
+                // Recargar solo los datos de la incidencia.
+                // Se conserva la fotografía cargada.
+                _incidencia.value = getIncidenciaUseCase(
+                    id = id,
+                    token = token
+                )
+
+                _mensaje.value =
+                    "Tarea relacionada actualizada correctamente."
+
+            } catch (e: HttpException) {
+                _error.value = when (e.code()) {
+                    400 -> "La tarea seleccionada no es válida."
+                    401 -> "Tu sesión no es válida o ha caducado."
+                    403 -> "No tienes permisos para asociar esta tarea."
+                    404 -> "La incidencia no existe o no tienes acceso a ella."
+                    409 -> "No se puede modificar una incidencia resuelta."
+                    else -> "Error del servidor: ${e.code()}"
+                }
+
+            } catch (e: IOException) {
+                _error.value =
+                    "No se ha podido conectar con el servidor."
+
+            } catch (e: CancellationException) {
+                throw e
+
+            } catch (e: Exception) {
+                _error.value =
+                    "No se pudo actualizar la tarea relacionada."
+
+            } finally {
+                _guardandoTarea.value = false
             }
         }
     }
@@ -128,7 +233,6 @@ class DetalleIncidenciaViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-
             _resolviendo.value = true
             _error.value = null
             _mensaje.value = null
@@ -164,6 +268,9 @@ class DetalleIncidenciaViewModel @Inject constructor(
                 _error.value =
                     "No se ha podido conectar con el servidor."
 
+            } catch (e: CancellationException) {
+                throw e
+
             } catch (e: Exception) {
                 _error.value =
                     "No se pudo resolver la incidencia."
@@ -185,7 +292,6 @@ class DetalleIncidenciaViewModel @Inject constructor(
         if (_guardandoFotografia.value) return
 
         viewModelScope.launch {
-
             _guardandoFotografia.value = true
             _error.value = null
             _mensaje.value = null
@@ -194,7 +300,6 @@ class DetalleIncidenciaViewModel @Inject constructor(
                 val parte = withContext(Dispatchers.IO) {
 
                     val resolver = context.contentResolver
-
                     val tipo = resolver.getType(uri)
                         ?: throw IOException(
                             "No se reconoce el formato."
@@ -212,7 +317,6 @@ class DetalleIncidenciaViewModel @Inject constructor(
                     }
 
                     val bytes = resolver.openInputStream(uri)?.use { stream ->
-
                         val limite = 5 * 1024 * 1024
                         val buffer = ByteArray(limite + 1)
                         var total = 0
@@ -284,6 +388,9 @@ class DetalleIncidenciaViewModel @Inject constructor(
             } catch (e: IOException) {
                 _error.value =
                     "No se pudo leer o enviar la fotografía."
+
+            } catch (e: CancellationException) {
+                throw e
 
             } catch (e: Exception) {
                 _error.value =

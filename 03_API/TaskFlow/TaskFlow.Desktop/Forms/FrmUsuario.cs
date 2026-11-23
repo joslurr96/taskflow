@@ -135,7 +135,7 @@ namespace TaskFlow.Desktop
             try
             {
                 using HttpClient cliente = new HttpClient();
-                cliente.BaseAddress = new Uri("https://localhost:7023/");
+                cliente.BaseAddress = new Uri(ApiConfig.BaseUrl);
 
                 // Añadir el token del administrador
                 cliente.DefaultRequestHeaders.Authorization =
